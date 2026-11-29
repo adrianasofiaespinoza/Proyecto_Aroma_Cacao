@@ -9,6 +9,7 @@ import { DashboardPage } from '../pages/DashboardPage'
 import { ProductsPage } from '../pages/products/ProductsPage'
 import { ProductFormPage } from '../pages/products/ProductFormPage'
 import { ProductLotsPage } from '../pages/products/ProductLotsPage'
+import { ImportPage } from '../pages/products/ImportPage'
 import { MovementsPage } from '../pages/movements/MovementsPage'
 import { NewMovementPage } from '../pages/movements/NewMovementPage'
 import { MovementDetailPage } from '../pages/movements/MovementDetailPage'
@@ -21,7 +22,10 @@ import { UsersPage } from '../pages/UsersPage'
 import { MorePage } from '../pages/MorePage'
 import { AccountPage, FirstPasswordPage } from '../pages/AccountPage'
 import { ResetPasswordPage } from '../pages/ResetPasswordPage'
+import { RecoverPage } from '../pages/password/RecoverPage'
+import { SupportPage } from '../pages/SupportPage'
 import { SettingsPage } from '../pages/SettingsPage'
+import { ExportPage } from '../pages/ExportPage'
 import { ComponentsDevPage } from '../pages/ComponentsDevPage'
 import { LoadingRows } from '../components/ui'
 
@@ -42,9 +46,33 @@ function RequireUsersAdmin() {
   return user && can(user.role, 'usuarios') ? <Outlet /> : <Navigate to="/" replace />
 }
 
-function RequireSettingsAdmin() {
+/** Configuración: coordinador y soporte. Los demás cambian su contraseña en /cuenta. */
+function RequireSettings() {
   const { user } = useAuth()
-  return user && can(user.role, 'reglas') ? <Outlet /> : <Navigate to="/" replace />
+  return user && can(user.role, 'reglas') ? <Outlet /> : <Navigate to="/cuenta" replace />
+}
+
+/** Cambiar contraseña: quien tiene Configuración la cambia ahí. */
+function AccountRoute() {
+  const { user } = useAuth()
+  return user && can(user.role, 'reglas') ? <Navigate to="/configuracion" replace /> : <AccountPage />
+}
+
+/** Datos de la bodega: todos menos soporte, que tiene su propio panel técnico. */
+function RequireWarehouse() {
+  const { user } = useAuth()
+  return user && can(user.role, 'ver') ? <Outlet /> : <Navigate to="/" replace />
+}
+
+/** Inicio: el tablero de la bodega o, para soporte, el panel técnico. */
+function HomeRoute() {
+  const { user } = useAuth()
+  return user && can(user.role, 'sistema') ? <SupportPage /> : <DashboardPage />
+}
+
+function RequireImport() {
+  const { user } = useAuth()
+  return user && can(user.role, 'importar') ? <Outlet /> : <Navigate to="/productos" replace />
 }
 
 /** Un módulo desactivado en Configuración no tiene pantalla: vuelve al inicio. */
@@ -61,10 +89,15 @@ export function App() {
     <Routes key={`${tenant.currency}|${tenant.dateFormat}`}>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/restablecer" element={<ResetPasswordPage />} />
+      <Route path="/recuperar" element={<RecoverPage />} />
       <Route element={<RequireAuth />}>
-        <Route index element={<DashboardPage />} />
+        <Route index element={<HomeRoute />} />
+        <Route element={<RequireWarehouse />}>
         <Route path="productos" element={<ProductsPage />} />
         <Route path="productos/nuevo" element={<ProductFormPage />} />
+        <Route element={<RequireImport />}>
+          <Route path="productos/importar" element={<ImportPage />} />
+        </Route>
         <Route path="productos/:id" element={<ProductFormPage />} />
         <Route path="productos/:id/lotes" element={<ProductLotsPage />} />
         <Route path="movimientos" element={<MovementsPage />} />
@@ -81,14 +114,16 @@ export function App() {
           <Route path="proveedores" element={<SuppliersPage />} />
           <Route path="proveedores/:id" element={<SupplierDetailPage />} />
         </Route>
+        <Route path="exportar" element={<ExportPage />} />
+        </Route>
         <Route element={<RequireUsersAdmin />}>
           <Route path="usuarios" element={<UsersPage />} />
         </Route>
-        <Route element={<RequireSettingsAdmin />}>
+        <Route element={<RequireSettings />}>
           <Route path="configuracion" element={<SettingsPage />} />
         </Route>
         <Route path="mas" element={<MorePage />} />
-        <Route path="cuenta" element={<AccountPage />} />
+        <Route path="cuenta" element={<AccountRoute />} />
         {import.meta.env.DEV && <Route path="dev/componentes" element={<ComponentsDevPage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

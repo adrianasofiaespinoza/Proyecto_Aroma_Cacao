@@ -153,7 +153,6 @@ La implementación revisada incluye validaciones de productos y lotes, bloqueo p
 **Pendiente:**
 
 - Prueba manual con datos reales de crear → autorizar y crear → rechazar: cubierta por `test_movements_flow.py` y por el navegador en modo sandbox, pero no ejecutada con datos persistentes.
-- Probar la concurrencia real (el bloqueo pesimista está implementado, pero no se ha probado con transacciones simultáneas).
 - `EXIT` con lote no descuenta `lot.remaining_quantity`.
 - Lotes y máquinas no tienen un campo de estado; no hay nada que validar mientras no exista.
 
@@ -198,7 +197,7 @@ Detalle completo en `docs/flows/movimientos-inventario.md`.
 - **Renovación concurrente:** reproducida (dos `200` con el mismo refresh token) y corregida con `with_for_update()`; el frontend ya no cierra la sesión si otra pestaña renovó primero.
 - **Recordarme:** pruebas de dos rotaciones con y sin la opción; pasaron sin cambios.
 - **Registro público cerrado:** se quitó `POST /auth/register`. El primer Coordinator se crea con `backend/app/create_coordinator.py`.
-- **Cambio de contraseña propio:** `POST /users/me/password` y pantalla `/cuenta`. Cierra las demás sesiones (decisión de la usuaria).
+- **Cambio de contraseña propio:** `POST /users/me/password` y sección «Cambiar contraseña» al final de Configuración para Coordinator y soporte; pantalla `/cuenta` para Operator y Read-only. Cierra las demás sesiones (decisión de la usuaria).
 - **Al menos un Coordinator activo:** bloqueo de filas en `update_user`.
 - **Alembic:** `backend/alembic/` con la revisión `0001` (copia congelada de `schema.sql`, que incluye la 001 y la 002), `0002` (`login_attempt`) y `0003` (`revoked_access_token`). Comprobado: una BD nueva queda igual a `schema.sql`; una existente se marca con `alembic stamp 0001` y sube a `0003`; `downgrade` y nuevo `upgrade` funcionan. `schema.sql` y `database/migrations/` se conservan como referencia (decisión de la usuaria).
 - **Pruebas:** backend 97 aprobadas (+18), más `test_refresh_concurrency.py` (opcional, `RUN_CONCURRENCY_TESTS=1`, solo en una BD de pruebas); frontend 31 (+6). Probado en el navegador contra `aroma_test`: bloqueo del login, cambio de contraseña y token rechazado tras el logout.
@@ -222,7 +221,7 @@ Detalle completo en `docs/flows/movimientos-inventario.md`.
 - **Instalación:** `backend/app/install.py` (migraciones, catálogos, nombre, primer Coordinator y cuenta de soporte), idempotente. Las cuentas de soporte también se crean con `app/create_support.py`; los scripts validan el correo como el login.
 - **Pruebas:** backend 145 aprobadas (+48); frontend 51 (+20); build correcto. Flujos comprobados en el navegador con Playwright: configuración, módulos, autoaprobación, vistas de Coordinator y Soporte, primer ingreso y enlace de restablecimiento.
 
-**Pendiente de decidir (2026-11-25):** hoy la cuenta `Support` consulta todo el sistema del cliente (inventario, movimientos, préstamos). La usuaria lo va a consultar. Opciones: (a) que solo vea **Configuración** y el backend le responda `403` a todo lo demás, o (b) quitar el rol y configurar solo por consola. La regla sería la misma en todas las instalaciones.
+**Decidido (2026-11-27):** soporte es un rol aparte con su propio panel técnico y no ve la bodega (variante de la opción a: además administra usuarios). Ver E8.
 
 **Despliegue en Render (2026-11-25):** el despliegue automático no se lanzaba desde la PR #11 (las PR #12, #13 y #14 no se desplegaron solas). Se desplegó a mano y se revisó la configuración de Auto-Deploy. Si vuelve a pasar, revisar en Render *Settings → Build & Deploy* que Auto-Deploy esté activo y que la rama sea `main`.
 
@@ -230,7 +229,7 @@ Detalle completo en `docs/flows/movimientos-inventario.md`.
 
 ### E7. Sprint 4: Infraestructura y despliegue
 
-**Estado (2026-11-25): en curso, en la rama `feature/sprint-4-infra`, sin commit.** La elección del hosting está pendiente del equipo, y de ella dependen la BD de producción, publicar el frontend y programar las copias en el hosting.
+**Estado (2026-11-25): mergeado en `main` (PR #16).** Los secretos de las copias están configurados y la primera copia manual terminó bien. La elección del hosting está pendiente del equipo, y de ella dependen la BD de producción y publicar el frontend.
 
 - **CORS por variable de entorno:** `CORS_ORIGINS`, separada por comas, con los orígenes locales por defecto. Rechaza `*` y dominios sin `https://`.
 - **Registros:** `backend/app/logging_config.py`. Los errores no controlados se registran con su ruta y su traza, y el cliente recibe un `500` genérico. Un filtro tapa contraseñas, tokens y credenciales de URL, también en uvicorn y en las trazas.
@@ -242,6 +241,23 @@ Detalle completo en `docs/flows/movimientos-inventario.md`.
 - **Hosting:** comparación con precios oficiales en `docs/decisions/002-hosting.md` (propuesta; decide el equipo). **Vercel Hobby no se puede usar con clientes que pagan.**
 - **Limpieza:** se borró `docs/contexto_proyecto.md.bak` (aprobado por la usuaria). Los demás archivos de la lista y las ramas viejas ya no existían.
 - **Pruebas:** backend 173 aprobadas, también en una BD creada solo con Alembic como en el CI; frontend 51.
+
+### E8. Sprint 5: Datos, pruebas y salida a producción
+
+**Estado (2026-11-25): en curso, en la rama `feature/sprint-5`, sin commit.** Los datos actuales de la BD local se conservan para las presentaciones: la tarea «Limpiar los datos de prueba» queda para cuando lleguen los datos reales (decisión de la usuaria).
+
+- **Índice único de alertas activas:** migración 0007, aplicada en la BD local y en `aroma_test` (copia previa en `~/aroma-cacao-respaldos/`). Ver `docs/flows/alertas-stock.md`.
+- **Pruebas de concurrencia:** `test_stock_concurrency.py`, seis casos que fallan sin los bloqueos o sin el índice y pasan con el código actual. En el CI corren siempre. Ver `docs/flows/movimientos-inventario.md`, «Operaciones simultáneas».
+- **Importador de inventario** (decisiones de la usuaria): Excel y CSV; el stock inicial se registra como una entrada autorizada «Carga inicial»; los lotes van en la hoja de stock, una fila por lote; si un producto, máquina o proveedor ya existe, la vista previa lo advierte y el usuario decide si actualizarlo o dejarlo como está. Pantalla `/productos/importar` (solo Coordinador), probada en el navegador contra `aroma_test`. Nueva dependencia: `openpyxl`. Ver `docs/flows/importar-inventario.md`.
+- **Exportar a Excel o CSV** (pedido y decisiones de la usuaria): el inventario completo (mismo formato que la plantilla de importación) y el historial de movimientos con filtros, desde una sola pantalla `/exportar`, para todos los roles. Ver `docs/flows/exportar.md`.
+- **Guía de uso por rol:** `docs/guia-uso.md`, para el personal y en lenguaje sencillo. Cada paso se comprobó en el navegador contra `aroma_test` con los tres roles (2026-11-25).
+- **Pruebas:** backend 202 aprobadas (más 7 que solo corren con `RUN_CONCURRENCY_TESTS=1`; en el CI corren todas: 209); frontend 58.
+
+**Ajustes pedidos por el profesor (2026-11-27), rama `feature/sprint-5-ajustes`.** La PR #18 ya está mergeada.
+- **Contraseñas sin depender del coordinador:** cada persona recibe un **código de recuperación** de un solo uso y recupera su contraseña sola desde el login. El coordinador conserva **Resetear contraseña** como respaldo, que entrega a la vez una contraseña temporal de un solo ingreso y un enlace. Migración `0008` (aplicada en la BD local, con copia previa `~/aroma-cacao-respaldos/aroma_inventory_antes_0008.sql`, y en `aroma_test`). Ver `docs/flows/usuarios.md`.
+- **Soporte como rol aparte con su propia interfaz:** su panel técnico, más Usuarios y Configuración. No ve la bodega (el backend responde `403`). Ver `docs/flows/configuracion-empresa.md`.
+- **Ayuda contextual:** ícono (i) junto a los campos difíciles. Al pulsarlo explica el campo, y funciona igual en el celular. Está en el componente `Field` (prop `info`) y en `InfoTip`.
+- **Pruebas:** backend 225 (más las de concurrencia); frontend 63. Se comprobó en el navegador contra `aroma_test`, a 1366 y 390 px: soporte, el reseteo del coordinador, el primer ingreso con código, la recuperación desde el login, el código ya usado (rechazado) y la ayuda (i).
 
 ### F. Roles y permisos
 
@@ -266,7 +282,7 @@ Verificado el 2026-11-01 en productos, movimientos, catálogos, usuarios, máqui
 | Préstamos y devoluciones | Sí | Sí | No |
 | Consultas (productos, movimientos, máquinas, préstamos, proveedores, dashboard) | Sí | Sí | Sí |
 
-**`Support` (Sprint 3):** la cuenta del equipo de desarrollo. Cambia la configuración de la instalación (marca, moneda, módulos) y solo consulta lo demás: no crea, autoriza ni presta. La empresa no la ve en Usuarios ni puede asignar ese rol. Ver `docs/flows/configuracion-empresa.md`.
+**`Support` (Sprint 3; rol aparte desde el 2026-11-27):** la cuenta del equipo de desarrollo, con su propio **panel técnico**. Cambia la configuración de la instalación (marca, moneda, módulos) y administra usuarios (crear, editar, desactivar, resetear contraseñas). **No ve los datos de la bodega** (`403`). Tampoco crea, autoriza ni presta. La empresa no la ve en Usuarios ni puede asignar ese rol. Ver `docs/flows/configuracion-empresa.md`.
 
 ### G. Alertas de stock mínimo
 
@@ -289,7 +305,7 @@ La lógica está integrada transaccionalmente en:
 
 **Verificación:**
 - Ocho casos funcionales (A-H) aprobados en PostgreSQL 17 (`aroma_inventory`), incluyendo la validación de rollback transaccional.
-- Limitación: la prevención de duplicados bajo concurrencia extrema depende de la serialización de transacciones (no existe restricción `UNIQUE` en la base de datos).
+- Desde la migración 0007 (Sprint 5), un índice único parcial impide dos alertas activas del mismo producto, también con transacciones simultáneas.
 - Corrección posterior (Workshop 6): en el modelo `Alert`, `date_generated` usaba `server_default="CURRENT_TIMESTAMP"` como cadena literal; se cambió a `server_default=func.now()` y se eliminó el parche de `Alert.date_generated.default` en `backend/tests/test_alerts.py`. Las 8 pruebas de alertas pasan localmente y en CI.
 
 El flujo detallado se encuentra documentado en `docs/flows/alertas-stock.md`.
@@ -457,7 +473,6 @@ El plan de trabajo se establece en el siguiente orden:
 
 **Estado actual y restricciones:**
 - Las alertas de stock mínimo están implementadas y cuentan con ocho pruebas funcionales reportadas como aprobadas en PostgreSQL 17.
-- La concurrencia de las alertas sigue siendo una limitación pendiente.
 - La integración del frontend y backend es parcial y todavía necesita pruebas funcionales.
 - La autenticación tiene verificaciones de integración y casos límite pendientes, pero no constituye una razón para iniciar ahora una auditoría independiente.
 - No se debe repetir la configuración inicial de PostgreSQL ni las verificaciones ya confirmadas, salvo que aparezca un problema concreto.
@@ -488,3 +503,9 @@ Validación local: `npm run build` correcto y 57 pruebas aprobadas en nueve arch
 La comparación con GitHub encontró siete commits recientes en `main`. Una simulación de integración, fuera del repositorio, identificó conflictos en LoginPage y AccountPage. Hay propuestas separadas que conservan la recuperación de contraseña y los componentes recientes del equipo; todavía no se aplicaron ni se probaron integradas. Al actualizar la rama también deben revisarse las nuevas pantallas de importación, exportación y soporte.
 
 Los cambios continúan sin commit ni publicación. Antes de publicar: guardar el avance con autorización, incorporar `main`, resolver los conflictos conservando las funciones nuevas y repetir las verificaciones pertinentes. Por decisión de Emma, Jira queda fuera de esta preparación.
+
+### Actualización local autorizada — 2026-11-29
+
+Emma autorizó guardar el avance e incorporar `main`, sin publicar. El rediseño quedó guardado en el commit `7fc3e58`. Se incorporó `origin/main` en `6c665bd` (siete commits desde la base anterior), resolviendo los conflictos de LoginPage y AccountPage. El inicio de sesión mantiene su diseño y abre `/recuperar`; Mi cuenta y Configuración conservan el nuevo PasswordPanel y la generación de códigos de recuperación. Se mantiene la separación del rol soporte y sus permisos. Exportar también utiliza el tema visual; Importar lo hereda bajo `/productos/importar` y soporte bajo `/`.
+
+La versión combinada compiló y pasó 70 pruebas en 13 archivos, incluida una prueba de navegación desde el login a recuperación. La compilación avisa de un paquete JavaScript mayor de 500 kB; no impide compilar. No se añadieron cambios propios al backend ni a las dependencias; los archivos del equipo se incorporaron desde main sin modificaciones. No se ejecutaron migraciones ni se tocó la base de datos. Quedan pendientes la revisión visual de las funciones recién incorporadas y su prueba real contra la API. No se publicó nada en GitHub.

@@ -80,7 +80,7 @@ export function LoginPage() {
           </Field>
           <Checkbox label="Recordarme en este equipo" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
           <Button variant="primary" size="xl" block icon="box-arrow-in-right" type="submit" loading={busy} disabled={!email || !password}>Entrar</Button>
-          <p className="login-help"><strong>¿Olvidaste la contraseña?</strong> Pídele al coordinador un enlace para elegir una nueva.</p>
+          <div className="login-help"><Button variant="ghost" icon="question-circle" onClick={() => navigate('/recuperar')}>¿Olvidaste la contraseña?</Button></div>
         </form>
         <footer className="login-footer"><span>{companyName}</span><span>{APP_NAME} {APP_VERSION}</span></footer>
       </div>

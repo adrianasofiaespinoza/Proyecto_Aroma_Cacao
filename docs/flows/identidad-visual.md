@@ -17,6 +17,8 @@ Los cambios afectan la presentación. Se conservan las rutas, los formularios, l
 
 La navegación y las acciones siguen dependiendo de los permisos existentes. El coordinador ve las reglas de autorización en Configuración; soporte conserva la configuración completa de la empresa. Mi cuenta mantiene el formulario de cambio de contraseña y su validación. Revisar la apariencia no requiere cambiar contraseñas ni ejecutar acciones administrativas.
 
+La integración con main del 29 de noviembre conserva el acceso a `/recuperar` desde «¿Olvidaste la contraseña?» y los componentes compartidos de cambio de contraseña y códigos de recuperación. Exportar, Importar y el inicio de soporte utilizan el marco visual común; sus permisos y acciones se conservan. Las pantallas públicas de recuperación y primer cambio de contraseña mantienen los componentes incorporados por el equipo.
+
 ## Adaptación y accesibilidad
 
 En computadora se utiliza el menú lateral, con desplazamiento para ventanas de poca altura. En celular se conserva la navegación inferior y el menú Más; las tablas se muestran como tarjetas según las reglas existentes. Las acciones de Usuarios se apilan para evitar que sus textos queden cortados. Los campos de Mi cuenta pasan de tres columnas a una. Se mantienen etiquetas, foco de teclado, mensajes de error y las distinciones de advertencia y peligro.
@@ -24,6 +26,8 @@ En computadora se utiliza el menú lateral, con desplazamiento para ventanas de 
 ## Validación y límites
 
 Ejecutar `npm run build` y `npm test` desde `frontend/`. Las comprobaciones de identidad cubren el nombre configurado, el logo personalizado, el respaldo local, otras empresas y los colores personalizados.
+
+Después de integrar main: compilación correcta y 70 pruebas aprobadas en 13 archivos. Una prueba adicional comprueba que el login conserva la fotografía y permite navegar a recuperación. La compilación muestra un aviso de tamaño del paquete JavaScript (más de 500 kB), sin impedir la generación del frontend.
 
 La revisión visual local utiliza datos de ejemplo aislados, con las operaciones de guardado desactivadas. Las capturas no demuestran persistencia, inicio de sesión real, autorizaciones ni cambios de contraseña contra la API. La prueba integrada con el servidor y la base local actualizados queda pendiente y debe realizarse por separado antes de dar por validado el flujo completo.
 

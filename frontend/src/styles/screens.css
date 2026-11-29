@@ -143,6 +143,8 @@ html, body, #root { height: 100%; }
 /* ---------- Usuarios ---------- */
 .us-role { display: inline-flex; gap: 6px; align-items: center; font: 600 14px/20px var(--font-sans); }
 .us-role .bd-icon { width: 14px; height: 14px; color: var(--ink-muted); }
+.us-copy { gap: var(--space-2); align-items: stretch; }
+.us-copy > :first-child { flex: 1; min-width: 0; }
 
 /* Inicio: los dos paneles terminan a la misma altura y muestran solo un resumen */
 .db-split { align-items: stretch; }
@@ -226,3 +228,41 @@ html, body, #root { height: 100%; }
 .cf-preview-btn { padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); font-weight: 600; }
 .cf-preview-chip { padding: 2px var(--space-3); border-radius: var(--radius-pill); font-size: 13px; font-weight: 600; }
 @media (max-width: 480px) { .cf-preview { grid-template-columns: 1fr; } }
+
+/* ---------- Importar inventario ---------- */
+.im-step { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.im-step p { flex: 1 1 320px; margin: 0; }
+.im-filename { overflow-wrap: anywhere; }
+.im-detail { display: grid; gap: var(--space-1); }
+.im-msg-error { color: var(--danger-ink); }
+.im-changes { margin: 0; padding-left: var(--space-4); }
+.im-tag { display: inline-block; padding: 2px var(--space-2); border-radius: 999px; font-size: 12px; font-weight: 600;
+  border: 1px solid currentColor; white-space: nowrap; }
+.im-tag-new { color: var(--ok-ink); background: var(--ok-tint); }
+.im-tag-existing { color: var(--pending-ink); background: var(--pending-tint); }
+.im-tag-error { color: var(--danger-ink); background: var(--danger-tint); }
+.im-sheet-note { padding: var(--space-3) var(--space-4) 0; }
+.im-actions { display: flex; justify-content: flex-end; gap: var(--space-3); flex-wrap: wrap; }
+
+/* ---------- Exportar ---------- */
+.ex-form { display: grid; gap: var(--space-4); }
+.ex-help { margin: 0; }
+.ex-grid { display: grid; gap: var(--space-3) var(--space-4); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.ex-note { margin: 0; font-size: 14px; }
+.ex-form .bd-seg { width: fit-content; max-width: 100%; }
+
+/* Código de recuperación (pages/password/RecoveryCode.tsx) */
+.rc-code { display: block; padding: var(--space-4); border: 2px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--surface-sunken); color: var(--ink); font-size: clamp(20px, 6vw, 28px); font-weight: 700; letter-spacing: 0.08em; text-align: center; overflow-wrap: anywhere; }
+.rc-actions { flex-wrap: wrap; gap: var(--space-2); }
+.rc-note { margin: 0; display: flex; gap: var(--space-2); align-items: center; }
+.lg-link { justify-self: center; }
+
+/* Panel técnico de soporte (pages/SupportPage.tsx) */
+.sp-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; margin-top: var(--space-4); }
+.sp-grid .bd-panel > :last-child { margin-top: var(--space-3); }
+.sp-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-2) var(--space-4); margin: 0; font: 400 14px/20px var(--font-sans); }
+.sp-list dt { color: var(--ink-muted); }
+.sp-list dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.sp-pair { display: contents; }
+.sp-ok { color: var(--ok-ink); display: inline-flex; gap: 4px; align-items: center; }
+.sp-bad { color: var(--danger-ink); font-weight: 600; }
