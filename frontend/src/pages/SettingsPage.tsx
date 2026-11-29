@@ -98,7 +98,7 @@ function RulesForm() {
       ) : !rules.data ? (
         <LoadingRows rows={2} label="Cargando…" />
       ) : (
-        <Panel title="Autorización de solicitudes" icon="clipboard-check">
+        <Panel title="Autorización de solicitudes" icon="clipboard-check" className="settings-rules">
           {error && <Notice tone="danger" title={error.title} code={error.code}>{error.message}</Notice>}
           <Checkbox
             label={<span><b>Autorizar automáticamente las solicitudes del coordinador</b></span>}

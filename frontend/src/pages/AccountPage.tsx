@@ -77,7 +77,7 @@ export function AccountPage() {
   return (
     <>
       <PageHeader title="Mi cuenta" subtitle={`${user.name} · ${ROLES[user.role].label}`} />
-      <Panel title="Cambiar contraseña" icon="lock">
+      <Panel title="Cambiar contraseña" icon="lock" className="account-security">
         <ChangePasswordForm
           intro="Al cambiarla se cierran tus sesiones en otros equipos. En este sigues conectado."
           submitLabel="Cambiar contraseña"

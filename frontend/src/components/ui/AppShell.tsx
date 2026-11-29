@@ -29,6 +29,7 @@ export function visibleNav(role: Role, modules?: Partial<Record<ModuleId, boolea
 }
 
 export interface AppShellProps {
+  className?: string
   brand: Brand
   user: ShellUser
   /** id del NAV activo */
@@ -48,7 +49,7 @@ export interface AppShellProps {
   children?: ReactNode
 }
 
-export function AppShell({ brand, user, current = 'inicio', pendingCount = 0, alerts = [], alertsOpen, onNavigate, onToggleAlerts, userMenu, banner, overlay, version = 'Bodega v1.0', modules, children }: AppShellProps) {
+export function AppShell({ className, brand, user, current = 'inicio', pendingCount = 0, alerts = [], alertsOpen, onNavigate, onToggleAlerts, userMenu, banner, overlay, version = 'Bodega v1.0', modules, children }: AppShellProps) {
   const go = useGo()
   const items = visibleNav(user.role, modules)
   const role = ROLES[user.role] ?? ROLES.lectura
@@ -91,7 +92,7 @@ export function AppShell({ brand, user, current = 'inicio', pendingCount = 0, al
   const moreActive = !mobileItems.some((n) => n.id === current)
 
   return (
-    <div className="bd-app">
+    <div className={['bd-app', className].filter(Boolean).join(' ')}>
       <div className="bd-layout">
         <aside className="bd-rail" aria-label="Navegación principal">
           <div className="bd-rail-brand"><BrandMark brand={brand} /></div>

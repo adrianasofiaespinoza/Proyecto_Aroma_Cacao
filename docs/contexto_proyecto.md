@@ -476,3 +476,15 @@ Para cada funcionalidad importante:
 6. Revisar los cambios locales y su estado en Git.
 7. Preparar un commit únicamente con autorización.
 8. Solicitar autorización expresa antes de publicar en GitHub.
+
+## 9. Revisión del frontend — 2026-11-28
+
+El rediseño local de la rama `codex/login-aroma-cacao` unifica inicio de sesión y pantallas internas con el logo de la empresa y colores naranja, café y beige. El alcance es exclusivamente frontend; no se modificaron el backend ni la base de datos.
+
+La revisión corrigió la prioridad del logo configurado, la conservación del nombre de la empresa, los colores personalizados en ambos temas y diálogos, el menú en ventanas bajas y las acciones de Usuarios en móvil. Se documentó el comportamiento en `docs/flows/identidad-visual.md`.
+
+Validación local: `npm run build` correcto y 57 pruebas aprobadas en nueve archivos. La revisión visual usó datos de ejemplo aislados, sin guardar cambios ni acceder a una base de datos. Queda pendiente comprobar la integración con el servidor y los datos reales.
+
+La comparación con GitHub encontró siete commits recientes en `main`. Una simulación de integración, fuera del repositorio, identificó conflictos en LoginPage y AccountPage. Hay propuestas separadas que conservan la recuperación de contraseña y los componentes recientes del equipo; todavía no se aplicaron ni se probaron integradas. Al actualizar la rama también deben revisarse las nuevas pantallas de importación, exportación y soporte.
+
+Los cambios continúan sin commit ni publicación. Antes de publicar: guardar el avance con autorización, incorporar `main`, resolver los conflictos conservando las funciones nuevas y repetir las verificaciones pertinentes. Por decisión de Emma, Jira queda fuera de esta preparación.
