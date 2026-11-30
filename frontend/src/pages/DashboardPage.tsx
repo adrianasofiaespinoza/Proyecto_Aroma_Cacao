@@ -115,10 +115,11 @@ export function DashboardPage() {
         {header()}
         {requester && (
           <div className="db-actions">
-            <Button variant="primary" size="xl" icon="box-arrow-up" onClick={() => navigate('/movimientos/nueva?tipo=salida')}>Pedir salida</Button>
-            <Button variant="secondary" size="xl" icon="box-arrow-in-down" onClick={() => navigate('/movimientos/nueva?tipo=entrada')}>Pedir entrada</Button>
-            <Button variant="secondary" size="xl" icon="tools" onClick={() => navigate('/prestamos')}>Prestar herramienta</Button>
-            <Button variant="secondary" size="xl" icon="arrow-counterclockwise" onClick={() => navigate('/prestamos?estado=prestado')}>Devolver</Button>
+            {/* Ayuda contextual: el personal no distinguía «entrada» de «salida» (pedido de la usuaria, 2026-11-30) */}
+            <Button variant="primary" size="xl" icon="box-arrow-up" onClick={() => navigate('/movimientos/nueva?tipo=salida')}><span className="db-act"><b>Pedir salida</b><small>Sacar repuestos o materiales de la bodega</small></span></Button>
+            <Button variant="secondary" size="xl" icon="box-arrow-in-down" onClick={() => navigate('/movimientos/nueva?tipo=entrada')}><span className="db-act"><b>Pedir entrada</b><small>Registrar mercadería que llegó a la bodega</small></span></Button>
+            <Button variant="secondary" size="xl" icon="tools" onClick={() => navigate('/prestamos')}><span className="db-act"><b>Prestar herramienta</b><small>Entregar una herramienta que se devuelve después</small></span></Button>
+            <Button variant="secondary" size="xl" icon="arrow-counterclockwise" onClick={() => navigate('/prestamos?estado=prestado')}><span className="db-act"><b>Devolver</b><small>Registrar que una herramienta prestada regresó</small></span></Button>
           </div>
         )}
         {requester && (

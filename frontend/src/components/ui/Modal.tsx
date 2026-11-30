@@ -25,17 +25,26 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 export function Modal({ open = true, title, icon, tone, children, footer, onClose, contained }: ModalProps) {
   const box = useRef<HTMLDivElement>(null)
   const opener = useRef<Element | null>(null)
+  // onClose suele ser una función nueva en cada render. Guardarla en una ref evita que el
+  // efecto se vuelva a ejecutar al escribir y robe el foco del campo (iba al botón Cerrar).
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  })
 
   useEffect(() => {
     if (!open) return
     opener.current = document.activeElement
     const el = box.current
-    const first = el?.querySelector<HTMLElement>(FOCUSABLE)
-    ;(first ?? el)?.focus()
+    // Si un campo ya pidió el foco (autoFocus), se respeta; si no, el primer campo del contenido
+    if (!el?.contains(document.activeElement)) {
+      const first = el?.querySelector<HTMLElement>(`.bd-modal-body :is(${FOCUSABLE})`) ?? el?.querySelector<HTMLElement>(FOCUSABLE)
+      ;(first ?? el)?.focus()
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
-        onClose?.()
+        closeRef.current?.()
         return
       }
       if (e.key !== 'Tab' || !el) return
@@ -56,7 +65,7 @@ export function Modal({ open = true, title, icon, tone, children, footer, onClos
       document.removeEventListener('keydown', onKey)
       if (opener.current instanceof HTMLElement) opener.current.focus()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
   const node = (

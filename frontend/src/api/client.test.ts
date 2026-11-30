@@ -6,6 +6,7 @@ const json = (status: number, body: unknown = {}) => new Response(JSON.stringify
 afterEach(() => {
   vi.unstubAllGlobals()
   localStorage.clear()
+  sessionStorage.clear()
 })
 
 describe('apiFetch() con varias pestañas', () => {
@@ -70,5 +71,41 @@ describe('claves de sesión sin el nombre de la empresa', () => {
     migrateLegacyKeys()
     expect(tokenStorage.getAccessToken()).toBe('nuevo')
     expect(localStorage.getItem('aroma_access_token')).toBeNull()
+  })
+})
+
+describe('«Recordarme en este equipo»', () => {
+  it('marcado: la sesión queda guardada aunque se cierre el navegador', () => {
+    tokenStorage.setSession({ access_token: 'a', refresh_token: 'r', remember: true })
+    expect(localStorage.getItem('bodega_access_token')).toBe('a')
+    expect(sessionStorage.getItem('bodega_access_token')).toBeNull()
+  })
+
+  it('sin marcar: la sesión vive solo en esta pestaña y se borra al cerrar el navegador', () => {
+    tokenStorage.setSession({ access_token: 'a', refresh_token: 'r', remember: false })
+    expect(sessionStorage.getItem('bodega_access_token')).toBe('a')
+    expect(localStorage.getItem('bodega_access_token')).toBeNull()
+    expect(tokenStorage.isAuthenticated()).toBe(true)
+  })
+
+  it('las renovaciones siguen donde empezó la sesión', () => {
+    tokenStorage.setSession({ access_token: 'a', refresh_token: 'r', remember: false })
+    tokenStorage.setSession({ access_token: 'b', refresh_token: 'r2' })
+    expect(sessionStorage.getItem('bodega_access_token')).toBe('b')
+    expect(localStorage.getItem('bodega_access_token')).toBeNull()
+  })
+
+  it('un inicio de sesión nuevo borra la sesión anterior del otro almacenamiento', () => {
+    tokenStorage.setSession({ access_token: 'viejo', remember: true })
+    tokenStorage.setSession({ access_token: 'nuevo', remember: false })
+    expect(localStorage.getItem('bodega_access_token')).toBeNull()
+    expect(tokenStorage.getAccessToken()).toBe('nuevo')
+  })
+
+  it('cerrar sesión borra los dos', () => {
+    tokenStorage.setSession({ access_token: 'a', remember: false })
+    localStorage.setItem('bodega_access_token', 'x')
+    tokenStorage.clearSession()
+    expect(tokenStorage.getAccessToken()).toBeNull()
   })
 })
