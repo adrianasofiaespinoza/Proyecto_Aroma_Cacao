@@ -29,6 +29,26 @@ Ejecutar `npm run build` y `npm test` desde `frontend/`. Las comprobaciones de i
 
 Después de integrar main: compilación correcta y 70 pruebas aprobadas en 13 archivos. Una prueba adicional comprueba que el login conserva la fotografía y permite navegar a recuperación. La compilación muestra un aviso de tamaño del paquete JavaScript (más de 500 kB), sin impedir la generación del frontend.
 
-La revisión visual local utiliza datos de ejemplo aislados, con las operaciones de guardado desactivadas. Las capturas no demuestran persistencia, inicio de sesión real, autorizaciones ni cambios de contraseña contra la API. La prueba integrada con el servidor y la base local actualizados queda pendiente y debe realizarse por separado antes de dar por validado el flujo completo.
+La revisión visual inicial utilizó datos de ejemplo aislados, con las operaciones de guardado desactivadas. Esas capturas no demuestran persistencia ni operaciones contra la API. Posteriormente se realizó la revisión integrada local indicada a continuación.
+
+### Pruebas integradas locales confirmadas por Emma — 2026-11-30
+
+Entorno: frontend local, API local y PostgreSQL 17 en la base exclusiva de pruebas `aroma_emma_pr8`, actualizada mediante las migraciones oficiales hasta `0008`. Se conservó una copia de seguridad anterior. Estas migraciones ya pertenecen a main; el rediseño no añade migraciones propias.
+
+| Pantalla o flujo | Resultado confirmado |
+| --- | --- |
+| Acceso | Emma eligió una contraseña nueva mediante el enlace de restablecimiento y pudo iniciar sesión. |
+| Inicio y Productos | Cargan correctamente; la suma de las cantidades de los lotes coincide con el stock del producto. |
+| Entrada autorizada | El stock y el lote B aumentan en 1 y mantienen sus valores al recargar. |
+| Salida autorizada | El stock disminuye en 1. |
+| Solicitud rechazada | Las cantidades no cambian después de rechazar y recargar. |
+| Ajuste autorizado | Al enviar como conteo la cantidad existente, las cantidades se mantienen al recargar. |
+| Usuarios y Configuración | Cargan sin errores ni textos cortados según la revisión de Emma. |
+| Vista de tamaño móvil | Emma confirmó que completó la revisión guiada. No se confirmó una prueba en teléfono físico. |
+| Exportar | Emma confirmó que las descargas de Excel y CSV funcionaron correctamente. |
+
+Las pruebas manuales fueron ejecutadas por Emma en el navegador y sus resultados fueron comunicados en el chat; no constituyen nuevas pruebas automatizadas. El último resultado automatizado sigue siendo el del 29 de noviembre: 70 pruebas aprobadas en 13 archivos y compilación correcta. No se repitió la suite para esta actualización de documentación.
+
+No se confirmó una nueva prueba manual del rechazo de ajustes duplicados, de importación, del panel Support ni de los roles Operator y Read-only después de integrar main. La revisión visual previa con datos de ejemplo y las pruebas antiguas de la PR de lotes no sustituyen esas comprobaciones. Tampoco se verificó el despliegue público ni el funcionamiento en teléfono físico.
 
 Las capturas y la galería de revisión son artefactos locales; no forman parte del código publicado. Adjuntar las imágenes necesarias a la PR.
