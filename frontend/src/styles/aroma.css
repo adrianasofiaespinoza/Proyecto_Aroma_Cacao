@@ -35,7 +35,9 @@ body:has(.aroma-workspace) > .bd-overlay {
   --scrim: rgb(40 27 18 / 60%);
   --rail-w: 220px;
 }
-.aroma-workspace .bd-rail { border-right: 1px solid #624a37; overflow-y: auto; }
+.aroma-workspace .bd-rail { border-right: 1px solid #624a37; overflow-y: auto; scrollbar-width: none; }
+/* Sin barra de desplazamiento visible en el menú lateral: en pantallas bajas se compacta para que todo entre */
+.aroma-workspace .bd-rail::-webkit-scrollbar { display: none; }
 .aroma-workspace .bd-rail-brand { padding: 26px 18px 24px; background: #f1e6d4; border-bottom: 1px solid #ddceb8; }
 .aroma-workspace .bd-brand img { width: 178px; max-width: 100%; height: auto; }
 .aroma-workspace .bd-rail-brand .bd-brand-product { color: #73533b; margin-top: 10px; letter-spacing: .12em; }
@@ -142,6 +144,19 @@ body:has(.aroma-workspace) > .bd-overlay .bd-btn-ok:hover { background: var(--br
 [data-theme='oscuro'] .aroma-workspace .bd-kpi-danger .bd-icon { color: var(--danger-ink); }
 [data-theme='oscuro'] .aroma-workspace .bd-avatar { background: #594023; color: #ffcf8b; border-color: #735634; }
 [data-theme='oscuro'] .aroma-workspace .bd-seg button[aria-pressed='true'] { background: var(--brand); color: var(--on-brand); }
+@media (max-height: 820px) {
+  .aroma-workspace .bd-rail-brand { padding: 14px 16px 12px; }
+  .aroma-workspace .bd-brand img { width: 150px; }
+  .aroma-workspace .bd-rail-brand .bd-brand-product { margin-top: 6px; }
+  .aroma-workspace .bd-rail nav { padding: 12px 12px; gap: 3px; }
+  .aroma-workspace .bd-rail .bd-nav-item { padding: 9px 14px; }
+  .aroma-workspace .bd-rail-foot { padding: 12px 16px; }
+}
+@media (max-height: 640px) {
+  .aroma-workspace .bd-brand img { width: 120px; }
+  .aroma-workspace .bd-rail-brand .bd-brand-product { display: none; }
+  .aroma-workspace .bd-rail .bd-nav-item { padding: 7px 14px; }
+}
 @container app (max-width: 1100px) { .aroma-workspace .db-split { grid-template-columns: 1fr; } }
 @container app (max-width: 1150px) { .aroma-workspace .pr-split { grid-template-columns: 1fr; } }
 @container app (max-width: 720px) {
