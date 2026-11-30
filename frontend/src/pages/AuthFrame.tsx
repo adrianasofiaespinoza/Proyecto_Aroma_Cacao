@@ -8,11 +8,12 @@ import './LoginPage.css'
  * Marco de las pantallas sin sesión (login, recuperar, restablecer y primera contraseña), con la
  * identidad visual de la empresa: foto y lema a la izquierda, logo y formulario a la derecha.
  */
-export function AuthFrame({ children, onSubmit }: { children: ReactNode; onSubmit?: FormEventHandler<HTMLFormElement> }) {
+/** long: formularios con más campos (recuperar, restablecer, primera contraseña), que usan la versión compacta. */
+export function AuthFrame({ children, onSubmit, long }: { children: ReactNode; onSubmit?: FormEventHandler<HTMLFormElement>; long?: boolean }) {
   const { tenant, theme } = useTheme()
   const { isAroma, name: companyName, logoSrc } = displayIdentity(tenant)
   return (
-    <main className={`login-page${isAroma ? ' login-page--aroma' : ''}`}>
+    <main className={`login-page${isAroma ? ' login-page--aroma' : ''}${long ? ' login-page--long' : ''}`}>
       {isAroma && <style>{configuredBrandCss(tenant, theme, 'login')}</style>}
       <section className="login-story" aria-label={companyName}>
         {isAroma && <img className="login-photo" src="/brand/cosecha-cacao.jpg" alt="Manos sosteniendo una mazorca de cacao durante la cosecha" />}

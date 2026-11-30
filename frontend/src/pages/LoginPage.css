@@ -53,13 +53,45 @@
 .login-help { border-top: 1px solid var(--line); padding-top: clamp(10px, 2vh, 20px); margin: 2px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink-muted); }
 .login-help strong { color: var(--ink); font-weight: 600; }
 .login-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: clamp(16px, 4vh, 48px); color: var(--ink-muted); font-size: 11px; }
-@media (min-width: 1600px) { .login-access { padding-top: 64px; padding-bottom: 40px; } .login-brand { margin-bottom: 56px; } }
+@media (min-width: 1600px) and (min-height: 900px) { .login-access { padding-top: 64px; padding-bottom: 40px; } .login-brand { margin-bottom: 56px; } }
 @media (max-width: 1000px) { .login-story { padding: 30px; } .login-access { padding: 36px 28px 24px; } .login-story-foot { font-size: 11px; } }
 /* Pantallas bajas (laptops de 768 px o con zoom): sin el texto de bienvenida y con campos más compactos */
 @media (max-height: 820px) and (min-width: 701px) {
   .login-heading p { display: none; }
   .login-page .bd-input { min-height: 44px; }
   .login-page .bd-btn-primary { min-height: 46px; }
+}
+/* Ventanas muy bajas (laptop con zoom del navegador): el formulario entra completo, sin desplazarse ni cortar el logo */
+@media (max-height: 720px) and (min-width: 701px) {
+  .login-access { padding-block: 14px 10px; }
+  .login-brand { margin-bottom: 10px; }
+  .login-logo img { max-height: 52px; }
+  .login-product, .login-heading .login-eyebrow { display: none; }
+  .login-heading h1 { font-size: 30px; margin-bottom: 0; }
+  .login-form { gap: 10px; }
+  .login-page .bd-input { min-height: 40px; }
+  .login-password .bd-iconbtn { height: 34px; width: 34px; }
+  .login-page .bd-btn-primary { min-height: 42px; }
+  .login-help { padding-top: 4px; }
+  .login-footer { margin-top: 10px; }
+}
+/* Formularios largos: siempre compactos en escritorio, y sin el texto «Mostrar contraseñas» de relleno */
+@media (max-height: 1100px) and (min-width: 701px) {
+  .login-page--long .login-access { padding-block: 14px 10px; }
+  .login-page--long .login-brand { margin-bottom: 10px; }
+  .login-page--long .login-logo img { max-height: 52px; }
+  .login-page--long .login-product, .login-page--long .login-heading .login-eyebrow { display: none; }
+  .login-page--long .login-heading h1 { font-size: 30px; margin-bottom: 0; }
+  .login-page--long .login-heading p { display: none; }
+  .login-page--long .login-form { gap: 8px; }
+  .login-page--long .bd-field { gap: 3px; }
+  .login-page--long .bd-input { min-height: 40px; }
+  .login-page--long .bd-btn-primary { min-height: 42px; }
+  .login-page--long .login-footer { display: none; }
+}
+@media (max-height: 560px) and (min-width: 701px) {
+  .login-footer { display: none; }
+  .login-logo img { max-height: 40px; }
 }
 /* Texto de las pantallas de contraseña dentro del mismo marco */
 .login-text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-muted); }
