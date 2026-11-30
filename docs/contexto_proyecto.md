@@ -519,3 +519,21 @@ Emma confirmó el restablecimiento de su contraseña y el acceso, la carga de In
 Los resultados manuales se detallan en `docs/flows/identidad-visual.md` y fueron reportados por Emma. No confundirlos con la suite automatizada del 29 de noviembre (70 pruebas, 13 archivos, compilación correcta), que no se volvió a ejecutar para documentar estos resultados. Quedan sin confirmación manual posterior a la integración los roles Operator/Read-only y Support, importación, rechazo de ajustes duplicados, teléfono físico y despliegue público.
 
 El borrador local de la PR y el resumen de preparación se actualizaron con esta evidencia. Emma autorizó posteriormente guardar el resumen de pruebas y esta documentación en un commit local, sin publicar en GitHub. Jira continúa fuera del alcance por indicación de Emma.
+
+### Comprobación directa de Operator — 2026-11-30
+
+Se verificó la sesión real del operador mediante navegador: consulta Productos/Lotes sin controles de edición, no accede a Usuarios (redirige a Inicio) ni a reglas de Configuración (redirige a su cuenta). Creó la entrada de prueba MOV-0129 de 1 kg para PR8-CACAO, lote A vigente; queda pendiente al recargar, sin botones para autorizar ni rechazar y sin modificar stock (producto 11 kg, lote A 3 kg, lote B 8 kg). El lote B figura vencido. La solicitud sigue pendiente: rechazarla desde Coordinator al cerrar las pruebas. No se autorizó ni borró y no se cambiaron roles. Se guardaron capturas locales, incluida vista móvil de Usuarios a 375 píxeles. Read-only continúa pendiente de acceso. Estos resultados se documentaron sin nuevo commit ni publicación.
+
+### Comprobación directa de Solo lectura — 2026-11-30
+
+Después del acceso realizado por Emma, se verificó Read-only en navegador: consulta Inicio, Productos, Lotes e historial sin controles de creación o edición ni autorización/rechazo en MOV-0129. El acceso directo a Nueva solicitud devuelve a Movimientos; Usuarios devuelve a Inicio y Configuración a su cuenta. Préstamos, Máquinas y Proveedores no presentan acciones de escritura en sus estados vacíos. La gestión de su propia contraseña sigue disponible, sin operar sobre ella. Producto y lotes conservan 11, 3 y 8 kg respectivamente. No se crearon solicitudes ni se modificaron datos o permisos durante esta revisión; se guardaron capturas locales y se dejó Inicio abierto.
+
+Operator y Read-only ya cuentan con evidencia directa de interfaz conectada al servidor. No se probaron escrituras manipuladas fuera de la interfaz. Continúan pendientes Support, importación y las otras comprobaciones declaradas en el flujo visual. MOV-0129 debe rechazarse desde Coordinator al cerrar las pruebas. Las actualizaciones posteriores al commit e37e8d1 siguen locales y sin commit; no se publicó nada.
+
+### Cierre posterior de MOV-0129 — 2026-11-30
+
+Emma volvió a iniciar sesión como Coordinator. Se confirmó el rol y se rechazó MOV-0129 desde la interfaz y su diálogo de confirmación. El rechazo persistió al recargar; el producto conserva 11 kg, el lote A 3 kg y el lote B 8 kg. Inicio muestra cero solicitudes esperando revisión. MOV-0129 queda conservada como rechazada en el historial, sin afectar existencias, y ya no requiere cierre. Se dejó la coordinadora en Inicio y se guardaron capturas locales. El borrador y las evidencias se actualizaron, sin nuevo commit ni publicación en GitHub.
+
+### Preparación final local de la evidencia — 2026-11-30
+
+Se organizó una selección local de diez capturas de la versión integrada, excluyendo las barras y pestañas del navegador y conservando los originales. Se preparó una galería y se revisó el borrador de PR para distinguir resultados confirmados de pendientes. La documentación de los roles y el cierre de MOV-0129 se guarda en un commit local dentro de la continuación autorizada; no se publica ni se abre una PR en GitHub. No se repitieron pruebas automatizadas porque solo se actualizó documentación; las 70 pruebas aprobadas y la compilación siguen correspondiendo al 29 de noviembre.
