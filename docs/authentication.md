@@ -163,6 +163,11 @@ Esto permite mantener la sesión del usuario durante un período mayor sin solic
 - Sin Recordarme, el refresh token dura `REFRESH_TOKEN_DAYS` (7 días); con Recordarme, `REMEMBER_REFRESH_TOKEN_DAYS` (30).
 - Al renovar, `POST /auth/refresh` deduce la opción de la duración del token anterior (`expires_at − created_at`), así que se conserva en cada rotación.
 - Pruebas (Sprint 2, `backend/tests/test_auth_security.py`): con y sin Recordarme, dos renovaciones seguidas, comprobando la nueva fecha de vencimiento. Pasaron sin cambios en el código.
+- **En el navegador (arreglado el 2026-11-30):** antes, el frontend guardaba la sesión siempre en `localStorage`, así que sin Recordarme se veía igual que con Recordarme. La usuaria reportó que la opción no funcionaba. Ahora (`frontend/src/api/client.ts`):
+  - **Con Recordarme:** la sesión va en `localStorage` y sigue al volver a abrir el navegador.
+  - **Sin Recordarme:** va en `sessionStorage` y se borra al cerrar el navegador. Tampoco se comparte con otras pestañas, así que en una pestaña nueva hay que iniciar sesión otra vez.
+  - Las renovaciones siguen en el mismo lugar, y cerrar sesión borra los dos.
+  - Pruebas en `client.test.ts`. Además, se comprobó en el navegador cerrándolo y volviéndolo a abrir: sin Recordarme pide el login y con Recordarme sigue dentro.
 
 ---
 

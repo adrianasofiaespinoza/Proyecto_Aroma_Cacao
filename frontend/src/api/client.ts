@@ -32,29 +32,65 @@ export function migrateLegacyKeys(): void {
 }
 migrateLegacyKeys()
 
+/**
+ * «Recordarme en este equipo»:
+ * - marcado: la sesión va en localStorage y sobrevive al cerrar el navegador (refresh de 30 días);
+ * - sin marcar: va en sessionStorage y se borra al cerrar el navegador (o la pestaña).
+ * Antes se guardaba siempre en localStorage y las dos opciones se veían iguales.
+ */
+const KEYS = [TOKEN_KEY, REFRESH_KEY, USER_KEY]
+
+function safe<T>(fn: () => T, fallback: T): T {
+  try {
+    return fn()
+  } catch {
+    return fallback
+  }
+}
+
+/** Donde está la sesión actual: la de esta pestaña (sin Recordarme) o la persistente. */
+function activeStore(): Storage | null {
+  return safe(() => (sessionStorage.getItem(TOKEN_KEY) !== null ? sessionStorage : localStorage), null)
+}
+
+function read(key: string): string | null {
+  return safe(() => sessionStorage.getItem(key) ?? localStorage.getItem(key), null)
+}
+
 export const tokenStorage = {
-  getAccessToken: (): string | null => localStorage.getItem(TOKEN_KEY),
-  getRefreshToken: (): string | null => localStorage.getItem(REFRESH_KEY),
+  getAccessToken: (): string | null => read(TOKEN_KEY),
+  getRefreshToken: (): string | null => read(REFRESH_KEY),
   getUser: (): User | null => {
     try {
-      const raw = localStorage.getItem(USER_KEY)
+      const raw = read(USER_KEY)
       return raw ? (JSON.parse(raw) as User) : null
     } catch {
       return null
     }
   },
-  setSession: ({ access_token, refresh_token, user }: { access_token?: string; refresh_token?: string; user?: User }) => {
-    if (access_token) localStorage.setItem(TOKEN_KEY, access_token)
-    if (refresh_token) localStorage.setItem(REFRESH_KEY, refresh_token)
-    if (user) localStorage.setItem(USER_KEY, JSON.stringify(user))
+  /** remember solo se indica al iniciar sesión; las renovaciones siguen en el mismo lugar. */
+  setSession: ({ access_token, refresh_token, user, remember }: { access_token?: string; refresh_token?: string; user?: User; remember?: boolean }) => {
+    let store = activeStore()
+    if (remember !== undefined) {
+      tokenStorage.clearSession()
+      store = safe(() => (remember ? localStorage : sessionStorage), null)
+    }
+    if (!store) return
+    safe(() => {
+      if (access_token) store.setItem(TOKEN_KEY, access_token)
+      if (refresh_token) store.setItem(REFRESH_KEY, refresh_token)
+      if (user) store.setItem(USER_KEY, JSON.stringify(user))
+    }, undefined)
   },
   clearSession: () => {
-    localStorage.removeItem(TOKEN_KEY)
-    localStorage.removeItem(REFRESH_KEY)
-    localStorage.removeItem(USER_KEY)
+    for (const key of KEYS) {
+      safe(() => localStorage.removeItem(key), undefined)
+      safe(() => sessionStorage.removeItem(key), undefined)
+    }
   },
-  isAuthenticated: (): boolean => Boolean(localStorage.getItem(TOKEN_KEY)),
+  isAuthenticated: (): boolean => Boolean(read(TOKEN_KEY)),
 }
+
 
 type SessionListener = () => void
 const sessionListeners = new Set<SessionListener>()

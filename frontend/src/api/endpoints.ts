@@ -10,7 +10,7 @@ export async function login(input: { email: string; password: string; remember_m
   const res = await apiFetch('/auth/login', { method: 'POST', ...json(input) })
   if (!res.ok) throw await errorFromResponse(res)
   const tokens = (await res.json()) as TokenResponse
-  tokenStorage.setSession({ access_token: tokens.access_token, refresh_token: tokens.refresh_token })
+  tokenStorage.setSession({ access_token: tokens.access_token, refresh_token: tokens.refresh_token, remember: input.remember_me })
   const user = await request<User>('/users/me')
   tokenStorage.setSession({ user })
   return user
