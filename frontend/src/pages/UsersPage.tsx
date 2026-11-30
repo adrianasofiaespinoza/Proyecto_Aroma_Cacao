@@ -154,7 +154,7 @@ export function UsersPage() {
   return (
     <>
       <PageHeader title="Usuarios" subtitle={users.isLoading ? 'Cargando…' : `${users.data?.length ?? 0} usuarios · ${inactive} ${inactive === 1 ? 'inactivo' : 'inactivos'}`} actions={<Button variant="primary" icon="plus-lg" onClick={() => open('new')}>Nuevo usuario</Button>} />
-      <Panel flush>
+      <Panel flush className="users-list">
         <FilterBar>
           <SearchInput placeholder="Buscar por nombre, usuario o correo" value={q} onChange={(e) => setParam('q', e.target.value)} />
           <Segmented label="Rol" value={rol} onChange={(v) => setParam('rol', v)} options={[{ value: 'todos', label: 'Todos' }, ...ROLE_OPTIONS]} />

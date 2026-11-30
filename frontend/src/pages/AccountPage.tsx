@@ -90,7 +90,7 @@ export function PasswordPanel() {
   const [code, setCode] = useState<string | null>(null)
   return (
     <>
-      <Panel title="Cambiar contraseña" icon="lock">
+      <Panel title="Cambiar contraseña" icon="lock" className="account-security">
         <ChangePasswordForm
           intro="Al cambiarla se cierran tus sesiones en otros equipos. En este sigues conectado."
           submitLabel="Cambiar contraseña"

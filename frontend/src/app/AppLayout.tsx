@@ -10,6 +10,8 @@ import { fmtDate, fmtQty, fmtRelative, movementCode, unitLabel } from '../lib/fo
 import { useUnits } from '../api/hooks'
 import { isConnectionError } from '../lib/errors'
 import { APP_NAME, APP_VERSION } from '../config/tenant'
+import { configuredBrandCss, displayIdentity } from '../config/identity'
+import '../styles/aroma.css'
 
 function currentNavId(pathname: string): string {
   const first = pathname.split('/')[1] ?? ''
@@ -96,6 +98,10 @@ function Layout({ children, shell }: { children: ReactNode; shell: ShellAlerts }
   const { logout } = useAuth()
   const { tenant, theme, setTheme } = useTheme()
   const location = useLocation()
+  const identity = displayIdentity(tenant)
+  const brandedRoute = location.pathname === '/' || /^\/(productos|movimientos|prestamos|maquinas|proveedores|usuarios|configuracion|cuenta|exportar|mas)(\/|$)/.test(location.pathname)
+  const aromaWorkspace = brandedRoute && identity.isAroma
+  const brandCss = aromaWorkspace ? configuredBrandCss(tenant, theme) : ''
   const navigate = useNavigate()
   const [alertsOpen, setAlertsOpen] = useState(false)
   const { alerts, pendingCount, offline, retry } = shell
@@ -142,7 +148,8 @@ function Layout({ children, shell }: { children: ReactNode; shell: ShellAlerts }
 
   return (
     <AppShell
-      brand={{ name: tenant.name, shortName: tenant.shortName, product: tenant.product, logoSrc: tenant.logoSrc }}
+      className={aromaWorkspace ? 'aroma-workspace' : undefined}
+      brand={{ name: aromaWorkspace ? identity.name : tenant.name, shortName: tenant.shortName, product: tenant.product, logoSrc: aromaWorkspace ? identity.logoSrc : tenant.logoSrc }}
       user={{ name: user.name, role: user.role }}
       current={currentNavId(location.pathname)}
       pendingCount={pendingCount}
@@ -155,6 +162,7 @@ function Layout({ children, shell }: { children: ReactNode; shell: ShellAlerts }
       modules={tenant.modules}
       banner={offline ? <ConnectionError variant="banner" onRetry={retry} /> : undefined}
     >
+      {brandCss && <style>{brandCss}</style>}
       {children}
     </AppShell>
   )

@@ -64,11 +64,15 @@ export function DashboardPage() {
   const monthOut = monthMoves.filter((m) => m.type === 'EXIT').length
 
   const header = (actions?: React.ReactNode) => (
-    <PageHeader
-      title="Inicio"
-      subtitle={fmtLongDate()}
-      actions={actions}
-    />
+    <div className="db-intro">
+      <span className="db-eyebrow">Panel de control</span>
+      <PageHeader
+        title="Inicio"
+        subtitle={fmtLongDate()}
+        actions={actions}
+      />
+      <p className="db-intro-text">Consulta las existencias, las alertas y las solicitudes de tu equipo.</p>
+    </div>
   )
 
   const kpiActive: KpiItem = { label: 'Productos activos', value: active.length, icon: 'box-seam', hint: `En ${categoriesUsed} ${categoriesUsed === 1 ? 'categoría' : 'categorías'}`, href: '/productos' }

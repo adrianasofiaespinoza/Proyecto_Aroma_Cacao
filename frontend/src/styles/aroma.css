@@ -1,0 +1,173 @@
+/* Shared identity for the Aroma Cacao screens approved for the redesign. */
+.aroma-workspace,
+body:has(.aroma-workspace) > .bd-overlay {
+  --ground: #f7f2ea;
+  --surface: #fffdf9;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f1e8db;
+  --ink: #493528;
+  --ink-muted: #766351;
+  --line: #e3d8c9;
+  --line-strong: #a48b73;
+  --brand: var(--aroma-brand, #f29a16);
+  --brand-hover: var(--aroma-brand-hover, #e28a0b);
+  --on-brand: var(--aroma-on-brand, #382513);
+  --brand-tint: var(--aroma-brand-tint, #fff0d6);
+  --brand-ink: var(--aroma-brand-ink, #875008);
+  --accent: var(--aroma-accent, #ffb343);
+  --on-accent: var(--aroma-on-accent, #382513);
+  --focus: var(--aroma-focus, #a45b00);
+  --nav-bg: var(--aroma-nav-bg, #493528);
+  --nav-active-bg: var(--aroma-nav-active-bg, #634936);
+  --nav-ink: var(--aroma-nav-ink, #fff7ea);
+  --nav-ink-muted: var(--aroma-nav-ink-muted, #e0cfb9);
+  --pending-tint: #fff3db;
+  --pending-stripe: #ffebc4;
+  --pending-ink: #835007;
+  --pending-edge: #bd842d;
+  --info-tint: #f3eadb;
+  --info-ink: #745128;
+  --danger: #b83532;
+  --danger-ink: #962a27;
+  --danger-tint: #fff0ec;
+  --neutral-tint: #f1e8db;
+  --neutral-ink: #665140;
+  --scrim: rgb(40 27 18 / 60%);
+  --rail-w: 220px;
+}
+.aroma-workspace .bd-rail { border-right: 1px solid #624a37; overflow-y: auto; }
+.aroma-workspace .bd-rail-brand { padding: 26px 18px 24px; background: #f1e6d4; border-bottom: 1px solid #ddceb8; }
+.aroma-workspace .bd-brand img { width: 178px; max-width: 100%; height: auto; }
+.aroma-workspace .bd-rail-brand .bd-brand-product { color: #73533b; margin-top: 10px; letter-spacing: .12em; }
+.aroma-workspace .bd-rail nav { padding: 22px 12px; gap: 7px; }
+.aroma-workspace .bd-rail .bd-nav-item { display: flex; align-items: center; justify-content: flex-start; gap: 13px; padding: 12px 16px; border-radius: 8px; font-size: 14px; line-height: 20px; }
+.aroma-workspace .bd-rail .bd-nav-item .bd-icon { width: 19px; height: 19px; flex: none; }
+.aroma-workspace .bd-rail .bd-nav-item[aria-current='page'] { background: var(--brand); color: var(--on-brand); }
+.aroma-workspace .bd-rail .bd-nav-item[aria-current='page'] .bd-icon { color: inherit; }
+.aroma-workspace .bd-rail .bd-nav-item[aria-current='page']::before { display: none; }
+.aroma-workspace .bd-rail .bd-nav-count { position: static; margin-left: auto; background: var(--accent); color: var(--on-accent); }
+.aroma-workspace .bd-rail-foot { padding: 22px 16px; border-top: 1px solid #634936; text-align: left; margin-inline: 12px; }
+.aroma-workspace .bd-header { background: var(--surface); height: 76px; padding-inline: 32px; }
+.aroma-workspace .bd-header-ctx > .bd-icon { color: #a2600b; }
+.aroma-workspace .bd-avatar { background: #f4dfbc; color: #69421b; border: 1px solid #e7cfa9; }
+.aroma-workspace .bd-content { padding: 30px 32px 40px; gap: 26px; }
+.aroma-workspace .db-intro { padding-block: 4px 2px; }
+.db-eyebrow { display: block; color: var(--ink-muted); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 10px; }
+.db-intro-text { font-size: 15px; line-height: 1.6; color: var(--ink-muted); margin: 14px 0 0; }
+.aroma-workspace .db-eyebrow { color: #965607; }
+.aroma-workspace .bd-pagehead { align-items: center; }
+.aroma-workspace .bd-pagehead h1 { font-size: 40px; line-height: 44px; font-weight: 600; }
+.aroma-workspace .bd-pagehead-sub { font-size: 13px; margin-top: 6px; }
+.aroma-workspace .bd-btn { border-radius: 8px; }
+.aroma-workspace .bd-kpis { background: transparent; overflow: visible; gap: 18px; border-radius: 0; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.aroma-workspace .bd-kpi { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid #e7b873; border-radius: 12px; padding: 22px; gap: 9px; box-shadow: 0 3px 10px rgb(73 53 40 / 3%); }
+.aroma-workspace .bd-kpi-label { letter-spacing: .06em; gap: 8px; min-height: 32px; font-size: 11px; }
+.aroma-workspace .bd-kpi-label .bd-icon { color: #a4620b; width: 17px; height: 17px; flex: none; }
+.aroma-workspace .bd-kpi-value { font-size: 46px; line-height: 48px; font-weight: 600; margin-top: 0; }
+.aroma-workspace a.bd-kpi:hover { background: var(--brand-tint); border-color: #d8b47d; }
+.aroma-workspace .bd-kpi-danger { border-top-color: var(--danger); }
+.aroma-workspace .bd-kpi-danger .bd-icon { color: var(--danger-ink); }
+.aroma-workspace .bd-kpi-info { border-top-color: #bd842d; }
+.aroma-workspace .bd-panel { border: 1px solid var(--line); border-top: 3px solid var(--line-strong); border-radius: 12px; box-shadow: 0 3px 10px rgb(73 53 40 / 3%); overflow: hidden; }
+.aroma-workspace .bd-panel-danger { border-top-color: var(--danger); }
+.aroma-workspace .bd-panel-pending { border-top-color: #d79430; }
+.aroma-workspace .bd-panel-head { padding: 20px 22px; gap: 10px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.aroma-workspace .bd-panel-title { font-size: 23px; font-weight: 600; }
+.aroma-workspace .bd-panel-count { background: var(--surface-sunken); border-radius: 20px; padding: 3px 9px; font-size: 11px; }
+.aroma-workspace .bd-panel-body { padding: 0 22px 22px; }
+.aroma-workspace .db-split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; }
+.aroma-workspace .db-low-head { padding-block: 10px; font-size: 10px; }
+.aroma-workspace .db-low-row { background: var(--surface-raised); border: 1px solid var(--line); border-radius: 8px; }
+.aroma-workspace .db-pend li { border-style: solid; border-color: #e9c993; background: var(--pending-tint); background-image: none; padding: 14px; border-radius: 8px; }
+.aroma-workspace .bd-panel-flush > .bd-panel-body { padding: 0; }
+.aroma-workspace .bd-panel-flush > .bd-panel-head { margin-bottom: 0; }
+.aroma-workspace .bd-filters { padding: 20px 22px; gap: 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.aroma-workspace .bd-input, .aroma-workspace .bd-select, .aroma-workspace .bd-textarea { border-radius: 8px; border-color: var(--line-strong); }
+.aroma-workspace .bd-filters .bd-input, .aroma-workspace .pr-filter .bd-select { min-height: 44px; }
+.aroma-workspace .bd-chip { border-radius: 7px; min-height: 40px; border-color: var(--line); }
+.aroma-workspace .bd-chip[aria-pressed='true'] { background: var(--brand-tint); color: var(--brand-ink); border-color: var(--pending-edge); }
+.aroma-workspace .bd-chip[aria-pressed='true'] .bd-chip-count { background: var(--surface); color: var(--ink); }
+.aroma-workspace .bd-seg { border-color: var(--line); border-radius: 8px; }
+.aroma-workspace .bd-seg button { min-height: 40px; border-color: var(--line); padding-inline: 15px; }
+.aroma-workspace .bd-seg button[aria-pressed='true'] { background: #493528; color: #fff7ea; }
+.aroma-workspace .bd-table th { background: var(--surface-sunken); border-bottom: 1px solid var(--line); padding-block: 15px; font-size: 11px; }
+.aroma-workspace .bd-table td { padding-block: 18px; }
+.aroma-workspace .bd-table tbody tr:last-child td { border-bottom: 0; }
+.aroma-workspace .bd-table .bd-cell-title { font-size: 15px; line-height: 22px; }
+.aroma-workspace .bd-code { border-radius: 4px; }
+.aroma-workspace .bd-card { border-radius: 10px; padding: 18px; }
+.aroma-workspace .bd-card-pending { border-style: solid; }
+.aroma-workspace .bd-notice { border-radius: 9px; }
+.aroma-workspace .bd-picker-list { border-radius: 8px; }
+.aroma-workspace .bd-picker-list li button { padding: 14px 16px; }
+.aroma-workspace .bd-picker-list li button:hover { background: var(--brand-tint); }
+.aroma-workspace .bd-back { color: var(--brand-ink); }
+.aroma-workspace .pr-split { grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+.aroma-workspace .pr-calc { background: var(--surface-sunken); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.aroma-workspace .pr-calc-res { background: var(--brand-tint); border: 1px solid var(--line); border-radius: 6px; }
+.aroma-workspace .pr-calc-res small, .aroma-workspace .pr-calc-res b { color: var(--brand-ink); }
+.aroma-workspace .mq-split, .aroma-workspace .pv-split { gap: 24px; align-items: start; }
+.aroma-workspace .bd-tr-selected td:first-child { box-shadow: inset 4px 0 0 var(--pending-edge); }
+.aroma-workspace .pv-sup { padding: 22px; border-bottom: 1px solid var(--line); }
+.aroma-workspace .pv-sup-note { color: var(--ink-muted); padding-inline: 22px; }
+.aroma-workspace .us-role { background: var(--surface-sunken); border-radius: 6px; padding: 5px 9px; color: var(--ink); }
+.aroma-workspace .settings-rules .bd-panel-body { display: grid; gap: 18px; }
+.aroma-workspace .account-security .bd-form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.aroma-workspace .cf-logo-box { background: var(--surface-sunken); border: 1px solid var(--line); border-radius: 10px; }
+.aroma-workspace .cf-color input[type='color'] { border-radius: 8px; border-color: var(--line-strong); }
+.aroma-workspace .cf-preview { border-radius: 10px; border-color: var(--line); }
+.aroma-workspace .bd-more-link { border-radius: 10px; padding: 18px; }
+.aroma-workspace .bd-more-link > .bd-icon:first-child { color: var(--brand-ink); }
+body:has(.aroma-workspace) > .bd-overlay .bd-input,
+body:has(.aroma-workspace) > .bd-overlay .bd-select,
+body:has(.aroma-workspace) > .bd-overlay .bd-textarea { border-radius: 8px; }
+body:has(.aroma-workspace) > .bd-overlay .bd-modal { border-radius: 12px; }
+body:has(.aroma-workspace) > .bd-overlay .bd-btn { border-radius: 8px; }
+body:has(.aroma-workspace) > .bd-overlay .bd-modal-ok { border-top-color: var(--brand); }
+body:has(.aroma-workspace) > .bd-overlay .bd-modal-ok .bd-modal-head > .bd-icon { color: var(--brand-ink); }
+body:has(.aroma-workspace) > .bd-overlay .bd-btn-ok { background: var(--brand); color: var(--on-brand); }
+body:has(.aroma-workspace) > .bd-overlay .bd-btn-ok:hover { background: var(--brand-hover); }
+/* Keep the existing theme switch useful, with cocoa shades in dark mode. */
+[data-theme='oscuro'] .aroma-workspace,
+[data-theme='oscuro'] body:has(.aroma-workspace) > .bd-overlay {
+  --ground: #211a15; --surface: #2d241e; --surface-raised: #372b22; --surface-sunken: #3d3025;
+  --ink: #f6ecdd; --ink-muted: #cfbda7; --line: #514032; --line-strong: #a48b73;
+  --brand-tint: var(--aroma-brand-tint, #49351d); --brand-ink: var(--aroma-brand-ink, #ffca7b); --focus: #ffc36b;
+  --pending-tint: #3e301a; --pending-ink: #ffd38b; --pending-edge: #ca9445;
+  --danger: #ef8c7f; --danger-ink: #ffb1a8; --danger-tint: #472823;
+  --info-tint: #3e301e; --info-ink: #e5c08c; --neutral-tint: #44362a; --neutral-ink: #e0cbb5;
+}
+[data-theme='oscuro'] .aroma-workspace .db-eyebrow { color: #e6b56b; }
+[data-theme='oscuro'] .aroma-workspace .bd-kpi-label .bd-icon { color: #e6b56b; }
+[data-theme='oscuro'] .aroma-workspace .bd-kpi-danger .bd-icon { color: var(--danger-ink); }
+[data-theme='oscuro'] .aroma-workspace .bd-avatar { background: #594023; color: #ffcf8b; border-color: #735634; }
+[data-theme='oscuro'] .aroma-workspace .bd-seg button[aria-pressed='true'] { background: var(--brand); color: var(--on-brand); }
+@container app (max-width: 1100px) { .aroma-workspace .db-split { grid-template-columns: 1fr; } }
+@container app (max-width: 1150px) { .aroma-workspace .pr-split { grid-template-columns: 1fr; } }
+@container app (max-width: 720px) {
+  .aroma-workspace .bd-header { height: 74px; padding-inline: 18px 10px; background: #f1e6d4; color: #493528; }
+  .aroma-workspace .bd-mhead-brand .bd-brand img { width: 120px; height: auto; max-width: 120px; }
+  .aroma-workspace .bd-header .bd-iconbtn { color: #493528; }
+  .aroma-workspace .bd-header .bd-iconbtn:hover { background: #e4d4bc; }
+  .aroma-workspace .bd-content { padding: 22px 18px calc(var(--bottom-nav-h) + 28px); gap: 22px; }
+  .aroma-workspace .bd-pagehead h1 { font-size: 34px; line-height: 38px; }
+  .aroma-workspace .bd-pagehead { gap: 16px; }
+  .aroma-workspace .bd-pagehead-actions { width: 100%; }
+  .aroma-workspace .bd-kpis { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .aroma-workspace .bd-kpi { padding: 16px 13px; gap: 7px; }
+  .aroma-workspace .bd-kpi-label { font-size: 10px; letter-spacing: .04em; }
+  .aroma-workspace .bd-kpi-label .bd-icon { width: 14px; height: 14px; }
+  .aroma-workspace .bd-kpi-value { font-size: 38px; line-height: 40px; }
+  .aroma-workspace .bd-kpi-hint { font-size: 12px; }
+  .aroma-workspace .bd-panel-head { padding: 16px; }
+  .aroma-workspace .bd-panel-body { padding: 0 16px 18px; }
+  .aroma-workspace .bd-panel-actions { width: 100%; margin-left: 0; }
+  .aroma-workspace .db-intro-text { font-size: 14px; }
+  .aroma-workspace .bd-filters { padding: 16px; }
+  .aroma-workspace .bd-filters .bd-search { max-width: none; }
+  .aroma-workspace .bd-filters .bd-seg { width: 100%; overflow-x: auto; }
+  .aroma-workspace .bd-cards { padding: 14px; gap: 14px; }
+  .aroma-workspace .account-security .bd-form-grid { grid-template-columns: 1fr; gap: 18px; }
+  .aroma-workspace .users-list .bd-card-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .aroma-workspace .users-list .bd-card-actions > .bd-btn { width: 100%; }
+}

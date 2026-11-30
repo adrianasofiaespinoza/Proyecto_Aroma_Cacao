@@ -491,3 +491,49 @@ Para cada funcionalidad importante:
 6. Revisar los cambios locales y su estado en Git.
 7. Preparar un commit únicamente con autorización.
 8. Solicitar autorización expresa antes de publicar en GitHub.
+
+## 9. Revisión del frontend — 2026-11-28
+
+El rediseño local de la rama `codex/login-aroma-cacao` unifica inicio de sesión y pantallas internas con el logo de la empresa y colores naranja, café y beige. El alcance es exclusivamente frontend; no se modificaron el backend ni la base de datos.
+
+La revisión corrigió la prioridad del logo configurado, la conservación del nombre de la empresa, los colores personalizados en ambos temas y diálogos, el menú en ventanas bajas y las acciones de Usuarios en móvil. Se documentó el comportamiento en `docs/flows/identidad-visual.md`.
+
+Validación local: `npm run build` correcto y 57 pruebas aprobadas en nueve archivos. La revisión visual usó datos de ejemplo aislados, sin guardar cambios ni acceder a una base de datos. Queda pendiente comprobar la integración con el servidor y los datos reales.
+
+La comparación con GitHub encontró siete commits recientes en `main`. Una simulación de integración, fuera del repositorio, identificó conflictos en LoginPage y AccountPage. Hay propuestas separadas que conservan la recuperación de contraseña y los componentes recientes del equipo; todavía no se aplicaron ni se probaron integradas. Al actualizar la rama también deben revisarse las nuevas pantallas de importación, exportación y soporte.
+
+Los cambios continúan sin commit ni publicación. Antes de publicar: guardar el avance con autorización, incorporar `main`, resolver los conflictos conservando las funciones nuevas y repetir las verificaciones pertinentes. Por decisión de Emma, Jira queda fuera de esta preparación.
+
+### Actualización local autorizada — 2026-11-29
+
+Emma autorizó guardar el avance e incorporar `main`, sin publicar. El rediseño quedó guardado en el commit `7fc3e58`. Se incorporó `origin/main` en `6c665bd` (siete commits desde la base anterior), resolviendo los conflictos de LoginPage y AccountPage. El inicio de sesión mantiene su diseño y abre `/recuperar`; Mi cuenta y Configuración conservan el nuevo PasswordPanel y la generación de códigos de recuperación. Se mantiene la separación del rol soporte y sus permisos. Exportar también utiliza el tema visual; Importar lo hereda bajo `/productos/importar` y soporte bajo `/`.
+
+La versión combinada compiló y pasó 70 pruebas en 13 archivos, incluida una prueba de navegación desde el login a recuperación. La compilación avisa de un paquete JavaScript mayor de 500 kB; no impide compilar. No se añadieron cambios propios al backend ni a las dependencias; los archivos del equipo se incorporaron desde main sin modificaciones. No se ejecutaron migraciones ni se tocó la base de datos. Quedan pendientes la revisión visual de las funciones recién incorporadas y su prueba real contra la API. No se publicó nada en GitHub.
+
+### Base de pruebas y revisión integrada — actualización 2026-11-30
+
+Tras la autorización posterior de Emma, se localizó y encendió el contenedor existente `aroma-emma-review-pr8` y su volumen `aroma_emma_pr8_data`, en `127.0.0.1:55432`. Se conservó una copia de seguridad y se aplicaron exclusivamente a `aroma_emma_pr8` las migraciones oficiales pendientes, reconociendo primero su esquema inicial sin recrear las tablas. La revisión final es `0008`. Las huellas y conteos de los campos originales confirmaron la conservación de todos los datos anteriores a las migraciones. El servidor y su conexión a la base respondieron correctamente. No se modificaron otras bases ni el código del backend.
+
+Emma confirmó el restablecimiento de su contraseña y el acceso, la carga de Inicio y Productos, la coherencia entre stock y lotes, una entrada autorizada (+1 en producto y lote B, persistente tras recargar), una salida autorizada (-1 en stock), un rechazo sin cambiar cantidades al recargar y un ajuste al conteo existente sin cambiar cantidades. También confirmó Usuarios y Configuración sin errores ni textos cortados, la revisión de la vista móvil y descargas correctas en Excel y CSV.
+
+Los resultados manuales se detallan en `docs/flows/identidad-visual.md` y fueron reportados por Emma. No confundirlos con la suite automatizada del 29 de noviembre (70 pruebas, 13 archivos, compilación correcta), que no se volvió a ejecutar para documentar estos resultados. Quedan sin confirmación manual posterior a la integración los roles Operator/Read-only y Support, importación, rechazo de ajustes duplicados, teléfono físico y despliegue público.
+
+El borrador local de la PR y el resumen de preparación se actualizaron con esta evidencia. Emma autorizó posteriormente guardar el resumen de pruebas y esta documentación en un commit local, sin publicar en GitHub. Jira continúa fuera del alcance por indicación de Emma.
+
+### Comprobación directa de Operator — 2026-11-30
+
+Se verificó la sesión real del operador mediante navegador: consulta Productos/Lotes sin controles de edición, no accede a Usuarios (redirige a Inicio) ni a reglas de Configuración (redirige a su cuenta). Creó la entrada de prueba MOV-0129 de 1 kg para PR8-CACAO, lote A vigente; queda pendiente al recargar, sin botones para autorizar ni rechazar y sin modificar stock (producto 11 kg, lote A 3 kg, lote B 8 kg). El lote B figura vencido. La solicitud sigue pendiente: rechazarla desde Coordinator al cerrar las pruebas. No se autorizó ni borró y no se cambiaron roles. Se guardaron capturas locales, incluida vista móvil de Usuarios a 375 píxeles. Read-only continúa pendiente de acceso. Estos resultados se documentaron sin nuevo commit ni publicación.
+
+### Comprobación directa de Solo lectura — 2026-11-30
+
+Después del acceso realizado por Emma, se verificó Read-only en navegador: consulta Inicio, Productos, Lotes e historial sin controles de creación o edición ni autorización/rechazo en MOV-0129. El acceso directo a Nueva solicitud devuelve a Movimientos; Usuarios devuelve a Inicio y Configuración a su cuenta. Préstamos, Máquinas y Proveedores no presentan acciones de escritura en sus estados vacíos. La gestión de su propia contraseña sigue disponible, sin operar sobre ella. Producto y lotes conservan 11, 3 y 8 kg respectivamente. No se crearon solicitudes ni se modificaron datos o permisos durante esta revisión; se guardaron capturas locales y se dejó Inicio abierto.
+
+Operator y Read-only ya cuentan con evidencia directa de interfaz conectada al servidor. No se probaron escrituras manipuladas fuera de la interfaz. Continúan pendientes Support, importación y las otras comprobaciones declaradas en el flujo visual. MOV-0129 debe rechazarse desde Coordinator al cerrar las pruebas. Las actualizaciones posteriores al commit e37e8d1 siguen locales y sin commit; no se publicó nada.
+
+### Cierre posterior de MOV-0129 — 2026-11-30
+
+Emma volvió a iniciar sesión como Coordinator. Se confirmó el rol y se rechazó MOV-0129 desde la interfaz y su diálogo de confirmación. El rechazo persistió al recargar; el producto conserva 11 kg, el lote A 3 kg y el lote B 8 kg. Inicio muestra cero solicitudes esperando revisión. MOV-0129 queda conservada como rechazada en el historial, sin afectar existencias, y ya no requiere cierre. Se dejó la coordinadora en Inicio y se guardaron capturas locales. El borrador y las evidencias se actualizaron, sin nuevo commit ni publicación en GitHub.
+
+### Preparación final local de la evidencia — 2026-11-30
+
+Se organizó una selección local de diez capturas de la versión integrada, excluyendo las barras y pestañas del navegador y conservando los originales. Se preparó una galería y se revisó el borrador de PR para distinguir resultados confirmados de pendientes. La documentación de los roles y el cierre de MOV-0129 se guarda en un commit local dentro de la continuación autorizada; no se publica ni se abre una PR en GitHub. No se repitieron pruebas automatizadas porque solo se actualizó documentación; las 70 pruebas aprobadas y la compilación siguen correspondiendo al 29 de noviembre.
