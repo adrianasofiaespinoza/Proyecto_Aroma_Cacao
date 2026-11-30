@@ -85,3 +85,15 @@ Después de que Emma iniciara sesión como coordinadora, se confirmó su rol y s
 Se comprobaron Productos y Lotes después del rechazo: producto 11 kg, lote A 3 kg y lote B 8 kg, sin cambios respecto a los valores anteriores. Inicio muestra cero solicitudes esperando revisión. La solicitud se conserva en el historial; no fue borrada ni autorizada. La sesión quedó abierta como Coordinator en Inicio. Se guardaron capturas locales del rechazo y de los lotes, sin publicación en GitHub. El cierre de MOV-0129 ya no es una tarea pendiente.
 
 Las capturas y la galería de revisión son artefactos locales; no forman parte del código publicado. Adjuntar las imágenes necesarias a la PR.
+
+## Ajustes pedidos por la usuaria — 2026-11-30
+
+- **El diseño se aplica en todas las pantallas:**
+  - Con sesión iniciada, en todas, ya no solo en una lista fija de rutas (`AppLayout.tsx`).
+  - Sin sesión: «¿Olvidaste la contraseña?» (`/recuperar`), «Nueva contraseña» (`/restablecer`) y «Elige tu contraseña» (primer ingreso) usan el mismo marco que el login, `pages/AuthFrame.tsx`.
+- **Escribir en las ventanas emergentes:** al escribir una letra, el cursor saltaba al botón «Cerrar», por ejemplo en «Nuevo usuario». El componente `Modal` volvía a poner el foco cada vez que cambiaba `onClose`, que es una función nueva en cada render. Ahora guarda `onClose` en una referencia. Prueba: `components/ui/Modal.test.tsx`.
+- **Ayuda contextual para «entrada» y «salida»:**
+  - Los botones de Inicio llevan una línea que explica qué hace cada uno.
+  - En «Nueva solicitud», un ícono (i) junto a «¿Qué quieres hacer?» explica entrada, salida y ajuste. Debajo del selector, un texto describe el tipo elegido.
+- **El login cabe en la pantalla:** mide lo mismo que la ventana y se adapta a su alto. En pantallas bajas (768 px o con zoom) se oculta el texto de bienvenida y los campos son más compactos. Si aun así no alcanza, se desplaza solo el formulario.
+- **Verificado en el navegador**, sin desplazamiento horizontal: 1280×720, 1366×768, 1893×937 y 390 px.

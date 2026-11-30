@@ -77,7 +77,9 @@ html, body, #root { height: 100%; }
 .db-pend .bd-code, .db-pend .bd-type { background: var(--surface-raised); }
 .db-hello { font: 700 28px/32px var(--font-display); }
 .db-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-.db-actions .bd-btn { height: 88px; flex-direction: column; gap: 6px; white-space: normal; text-align: center; font-size: 16px; line-height: 20px; padding: 0 var(--space-2); }
+.db-actions .bd-btn { height: auto; min-height: 88px; flex-direction: column; gap: 6px; white-space: normal; text-align: center; font-size: 16px; line-height: 20px; padding: var(--space-3) var(--space-2); }
+.db-act { display: grid; gap: 2px; }
+.db-act small { font-size: 13px; line-height: 17px; font-weight: 500; opacity: .85; }
 .db-actions .bd-btn .bd-icon { width: 26px; height: 26px; }
 @container app (max-width: 720px) { .db-pend li > .bd-btn, .db-pend li > .bd-badge { grid-column: 1; grid-row: auto; justify-self: start; } }
 
@@ -101,7 +103,9 @@ html, body, #root { height: 100%; }
   .rv-actions { flex-direction: column-reverse; }
   .rv-actions .bd-btn { height: var(--control-xl); font-size: 18px; }
 }
+.ns-type { display: grid; gap: 8px; }
 .ns-type .bd-seg { width: 100%; }
+.ns-type-help { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 .ns-type .bd-seg button { flex: 1; justify-content: center; height: var(--control-lg); font-size: 16px; }
 .ns-type .bd-seg .bd-icon { width: 18px; height: 18px; }
 .ns-picked { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-3); align-items: center; padding: var(--space-3); border: var(--stroke-control) solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-raised); }

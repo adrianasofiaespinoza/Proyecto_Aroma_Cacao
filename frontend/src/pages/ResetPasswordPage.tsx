@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import * as api from '../api/endpoints'
-import { useTheme } from '../app/ThemeProvider'
 import { Button, Field, LoadingRows, Notice, TextInput, useToast } from '../components/ui'
 import { describeError } from '../lib/errors'
 import { RecoveryCodeView } from './password/RecoveryCode'
+import { AuthFrame, AuthHeading } from './AuthFrame'
 
 const MIN_PASSWORD = 8
 
@@ -17,7 +17,6 @@ type LinkState = { status: 'checking' } | { status: 'valid'; name: string; email
 export function ResetPasswordPage() {
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''
-  const { tenant } = useTheme()
   const toast = useToast()
   const navigate = useNavigate()
   const [link, setLink] = useState<LinkState>({ status: 'checking' })
@@ -76,13 +75,8 @@ export function ResetPasswordPage() {
 
   const type = show ? 'text' : 'password'
   return (
-    <div className="lg">
-      <form className="lg-form" onSubmit={submit} noValidate>
-        <div className="lg-brand">
-          {tenant.logoSrc ? <img className="lg-logo" src={tenant.logoSrc} alt={tenant.name} /> : <span className="lg-co">{tenant.shortName}</span>}
-        </div>
-        <div className="lg-panel">
-          <h1>{code ? 'Contraseña guardada' : 'Nueva contraseña'}</h1>
+    <AuthFrame onSubmit={submit}>
+          <AuthHeading eyebrow="Restablecer contraseña" title={code ? 'Contraseña guardada' : 'Nueva contraseña'} />
           {code && <RecoveryCodeView code={code} doneLabel="Ir a iniciar sesión" onDone={done} />}
           {!code && link.status === 'checking' && <LoadingRows rows={2} label="Comprobando el enlace…" />}
           {!code && link.status === 'invalid' && (
@@ -93,7 +87,7 @@ export function ResetPasswordPage() {
           )}
           {!code && link.status === 'valid' && (
             <>
-              <p className="lg-sub">Para <b>{link.name}</b> ({link.email}). Elige una contraseña que solo tú conozcas. El enlace sirve una sola vez.</p>
+              <p className="login-text">Para <b>{link.name}</b> ({link.email}). Elige una contraseña que solo tú conozcas. El enlace sirve una sola vez.</p>
               {error && <Notice tone="danger" title={error.title}>{error.message}</Notice>}
               <Field label="Contraseña nueva" htmlFor="rp-new" required hint={`Al menos ${MIN_PASSWORD} caracteres.`} error={touched ? errors.next : undefined}>
                 <TextInput id="rp-new" icon="lock" type={type} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} autoFocus />
@@ -105,8 +99,6 @@ export function ResetPasswordPage() {
               <Button variant="primary" size="xl" block icon="check-lg" type="submit" loading={busy}>Guardar contraseña</Button>
             </>
           )}
-        </div>
-      </form>
-    </div>
+    </AuthFrame>
   )
 }

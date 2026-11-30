@@ -99,8 +99,8 @@ function Layout({ children, shell }: { children: ReactNode; shell: ShellAlerts }
   const { tenant, theme, setTheme } = useTheme()
   const location = useLocation()
   const identity = displayIdentity(tenant)
-  const brandedRoute = location.pathname === '/' || /^\/(productos|movimientos|prestamos|maquinas|proveedores|usuarios|configuracion|cuenta|exportar|mas)(\/|$)/.test(location.pathname)
-  const aromaWorkspace = brandedRoute && identity.isAroma
+  // La identidad visual se aplica en todas las pantallas con sesión, no en una lista fija
+  const aromaWorkspace = identity.isAroma
   const brandCss = aromaWorkspace ? configuredBrandCss(tenant, theme) : ''
   const navigate = useNavigate()
   const [alertsOpen, setAlertsOpen] = useState(false)

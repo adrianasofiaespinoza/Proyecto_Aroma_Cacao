@@ -4,13 +4,20 @@ import { useCreateMovement } from '../../api/hooks'
 import { useInventory } from '../../api/useInventory'
 import type { Product } from '../../api/types'
 import { useSessionUser } from '../../app/AuthProvider'
-import {
+import { InfoTip,
   Button, CodeTag, Field, Icon, MovementFlow, Notice, PageHeader, Panel, QuantityStepper, SearchInput, Segmented, Select, StockImpact, Textarea, TextInput, useToast,
 } from '../../components/ui'
 import { TYPE_TO_BACKEND, isLowStock, lotDaysLabel, lotState, projectedStock, reasonRequired, type UiMovementType } from '../../lib/domain'
 import { describeError, isApiError, describeDetail } from '../../lib/errors'
 import { fmtDate, fmtQty, n } from '../../lib/format'
 import { can } from '../../lib/permissions'
+
+/** Qué significa cada tipo, visible bajo el selector (ayuda contextual). */
+const TYPE_HELP: Record<string, string> = {
+  entrada: 'Entrada: registras mercadería que llegó a la bodega. Al autorizarse, el stock sube.',
+  salida: 'Salida: sacas repuestos o materiales de la bodega para usarlos. Al autorizarse, el stock baja.',
+  ajuste: 'Ajuste: corriges el stock cuando el conteo físico no coincide con el sistema.',
+}
 
 const TYPE_OPTIONS = [
   { value: 'entrada', label: 'Entrada', icon: 'box-arrow-in-down' },
@@ -137,7 +144,19 @@ export function NewMovementPage() {
       <div className="bd-split">
         <Panel title="Detalle" icon="file-earmark-text">
           <div className="bd-stack">
-            <div className="ns-type"><Segmented label="Tipo de movimiento" value={type} onChange={(v) => setType(v as UiMovementType)} options={TYPE_OPTIONS} /></div>
+            <div className="ns-type">
+              <span className="bd-label-row">
+                <span className="bd-label">¿Qué quieres hacer?</span>
+                <InfoTip label="Qué es entrada, salida y ajuste">
+                  <b>Entrada:</b> llega mercadería a la bodega (una compra, algo que se devuelve). El stock sube.<br />
+                  <b>Salida:</b> se saca algo de la bodega para usarlo en planta. El stock baja.<br />
+                  <b>Ajuste:</b> el conteo físico no coincide con el sistema; escribes lo que contaste.<br />
+                  Las tres son solicitudes: el stock cambia cuando el coordinador las autoriza.
+                </InfoTip>
+              </span>
+              <Segmented label="Tipo de movimiento" value={type} onChange={(v) => setType(v as UiMovementType)} options={TYPE_OPTIONS} />
+              <p className="ns-type-help">{TYPE_HELP[type]}</p>
+            </div>
             <Field label="Producto" required error={errors.product}>
               {product ? (
                 <div className="ns-picked">

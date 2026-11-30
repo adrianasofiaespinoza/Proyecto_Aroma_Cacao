@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import * as api from '../../api/endpoints'
-import { useTheme } from '../../app/ThemeProvider'
 import { Button, Field, Notice, TextInput, useToast } from '../../components/ui'
 import { describeError } from '../../lib/errors'
 import { RecoveryCodeView } from './RecoveryCode'
+import { AuthFrame, AuthHeading } from '../AuthFrame'
 
 const MIN_PASSWORD = 8
 
@@ -13,7 +13,6 @@ const MIN_PASSWORD = 8
  * código de recuperación, sin depender del coordinador (decisión de la usuaria, 2026-11-27).
  */
 export function RecoverPage() {
-  const { tenant } = useTheme()
   const toast = useToast()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
@@ -50,16 +49,10 @@ export function RecoverPage() {
 
   const type = show ? 'text' : 'password'
   return (
-    <div className="lg">
-      <form className="lg-form" onSubmit={submit} noValidate>
-        <div className="lg-brand">
-          {tenant.logoSrc ? <img className="lg-logo" src={tenant.logoSrc} alt={tenant.name} /> : <span className="lg-co">{tenant.shortName}</span>}
-        </div>
-        <div className="lg-panel">
+    <AuthFrame onSubmit={submit}>
           {newCode ? (
             <>
-              <h1>Contraseña cambiada</h1>
-              <p className="lg-sub">Ya puedes entrar con tu contraseña nueva. Tu código anterior dejó de servir: este es el nuevo.</p>
+              <AuthHeading eyebrow="Recuperar contraseña" title="Contraseña cambiada">Ya puedes entrar con tu contraseña nueva. Tu código anterior dejó de servir: este es el nuevo.</AuthHeading>
               <RecoveryCodeView
                 code={newCode}
                 doneLabel="Ir a iniciar sesión"
@@ -71,8 +64,7 @@ export function RecoverPage() {
             </>
           ) : (
             <>
-              <h1>Recuperar contraseña</h1>
-              <p className="lg-sub">Usa el código de recuperación que guardaste al elegir tu contraseña.</p>
+              <AuthHeading eyebrow="¿Olvidaste la contraseña?" title="Recuperar contraseña">Usa el código de recuperación que guardaste al elegir tu contraseña.</AuthHeading>
               {error && <Notice tone="danger" title={error.title} code={error.code}>{error.message}</Notice>}
               <Field label="Correo" htmlFor="rc-email" required error={touched ? errors.email : undefined}>
                 <TextInput id="rc-email" icon="envelope" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
@@ -94,12 +86,10 @@ export function RecoverPage() {
               </Field>
               <Button variant="ghost" icon={show ? 'eye-slash' : 'eye'} onClick={() => setShow((s) => !s)}>{show ? 'Ocultar contraseñas' : 'Mostrar contraseñas'}</Button>
               <Button variant="primary" size="xl" block icon="check-lg" type="submit" loading={busy}>Cambiar contraseña</Button>
-              <p className="lg-help">¿No tienes el código? Pídele al coordinador que resetee tu contraseña.</p>
+              <p className="login-text">¿No tienes el código? Pídele al coordinador que resetee tu contraseña.</p>
               <Button variant="ghost" icon="chevron-left" onClick={() => navigate('/login')}>Volver a iniciar sesión</Button>
             </>
           )}
-        </div>
-      </form>
-    </div>
+    </AuthFrame>
   )
 }

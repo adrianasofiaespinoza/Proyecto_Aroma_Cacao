@@ -2,10 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import * as api from '../api/endpoints'
 import { useAuth, useSessionUser } from '../app/AuthProvider'
-import { useTheme } from '../app/ThemeProvider'
 import { Button, Field, Modal, Notice, PageHeader, Panel, TextInput, useToast } from '../components/ui'
 import { describeError } from '../lib/errors'
 import { RecoveryCodeView } from './password/RecoveryCode'
+import { AuthFrame, AuthHeading } from './AuthFrame'
 
 const MIN_PASSWORD = 8
 
@@ -182,7 +182,6 @@ function RecoveryCodePanel() {
 export function FirstPasswordPage() {
   const user = useSessionUser()
   const { logout, refreshUser } = useAuth()
-  const { tenant } = useTheme()
   const toast = useToast()
   const navigate = useNavigate()
   const [code, setCode] = useState<string | null>(null)
@@ -192,13 +191,8 @@ export function FirstPasswordPage() {
     navigate('/', { replace: true })
   }
   return (
-    <div className="lg">
-      <div className="lg-form">
-        <div className="lg-brand">
-          {tenant.logoSrc ? <img className="lg-logo" src={tenant.logoSrc} alt={tenant.name} /> : <span className="lg-co">{tenant.shortName}</span>}
-        </div>
-        <div className="lg-panel">
-          <h1>{code ? 'Contraseña guardada' : 'Elige tu contraseña'}</h1>
+    <AuthFrame>
+          <AuthHeading eyebrow="Primer ingreso" title={code ? 'Contraseña guardada' : 'Elige tu contraseña'} />
           {!code && (
             <Notice tone="info" title={`Hola, ${user.name}`}>
               Entraste con la contraseña que te dio el coordinador. Para que solo tú la conozcas, cámbiala antes de continuar.
@@ -218,8 +212,6 @@ export function FirstPasswordPage() {
             />
           )}
           <Button variant="ghost" icon="box-arrow-right" onClick={() => void logout().then(() => navigate('/login', { replace: true }))}>Cerrar sesión</Button>
-        </div>
-      </div>
-    </div>
+    </AuthFrame>
   )
 }
