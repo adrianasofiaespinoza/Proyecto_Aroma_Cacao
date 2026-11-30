@@ -191,7 +191,7 @@ export function FirstPasswordPage() {
     navigate('/', { replace: true })
   }
   return (
-    <AuthFrame>
+    <AuthFrame long>
           <AuthHeading eyebrow="Primer ingreso" title={code ? 'Contraseña guardada' : 'Elige tu contraseña'} />
           {!code && (
             <Notice tone="info" title={`Hola, ${user.name}`}>

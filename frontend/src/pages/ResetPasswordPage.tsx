@@ -75,7 +75,7 @@ export function ResetPasswordPage() {
 
   const type = show ? 'text' : 'password'
   return (
-    <AuthFrame onSubmit={submit}>
+    <AuthFrame long onSubmit={submit}>
           <AuthHeading eyebrow="Restablecer contraseña" title={code ? 'Contraseña guardada' : 'Nueva contraseña'} />
           {code && <RecoveryCodeView code={code} doneLabel="Ir a iniciar sesión" onDone={done} />}
           {!code && link.status === 'checking' && <LoadingRows rows={2} label="Comprobando el enlace…" />}

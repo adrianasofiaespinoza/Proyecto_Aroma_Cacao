@@ -49,7 +49,7 @@ export function RecoverPage() {
 
   const type = show ? 'text' : 'password'
   return (
-    <AuthFrame onSubmit={submit}>
+    <AuthFrame long onSubmit={submit}>
           {newCode ? (
             <>
               <AuthHeading eyebrow="Recuperar contraseña" title="Contraseña cambiada">Ya puedes entrar con tu contraseña nueva. Tu código anterior dejó de servir: este es el nuevo.</AuthHeading>

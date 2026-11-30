@@ -95,5 +95,8 @@ Las capturas y la galería de revisión son artefactos locales; no forman parte 
 - **Ayuda contextual para «entrada» y «salida»:**
   - Los botones de Inicio llevan una línea que explica qué hace cada uno.
   - En «Nueva solicitud», un ícono (i) junto a «¿Qué quieres hacer?» explica entrada, salida y ajuste. Debajo del selector, un texto describe el tipo elegido.
-- **El login cabe en la pantalla:** mide lo mismo que la ventana y se adapta a su alto. En pantallas bajas (768 px o con zoom) se oculta el texto de bienvenida y los campos son más compactos. Si aun así no alcanza, se desplaza solo el formulario.
+- **El login cabe en la pantalla:** mide lo mismo que la ventana y se adapta a su alto. Se probó con zoom del navegador de 100, 125 y 150 % y con ventanas de 600 a 1080 px de alto; en todos los casos se ve completo, con el logo entero.
+  - **Ventanas de hasta 820 px:** sin el texto de bienvenida.
+  - **Ventanas de hasta 720 px:** logo más chico, sin antetítulos y con campos más compactos.
+  - **Recuperar, restablecer y primera contraseña** (`AuthFrame long`): tienen más campos y siempre usan la versión compacta. Solo por debajo de unos 620 px de alto se desplaza el formulario.
 - **Verificado en el navegador**, sin desplazamiento horizontal: 1280×720, 1366×768, 1893×937 y 390 px.
