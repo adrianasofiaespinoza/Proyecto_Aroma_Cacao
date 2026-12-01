@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 from fastapi import (
     APIRouter,
+    BackgroundTasks,
     Depends,
     HTTPException,
     status,
@@ -14,19 +15,18 @@ def get_utc_now() -> datetime:
 
 from jose import JWTError
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 
 from app.models.user import User
-from app.models.password_reset_token import PasswordResetToken
 from app.models.refresh_token import RefreshToken
 from app.models.revoked_access_token import RevokedAccessToken
 
 from app.schemas.user import (
-    PasswordRecover,
+    ForgotPassword,
     PasswordResetComplete,
     PasswordResetInfo,
     UserLogin,
@@ -36,8 +36,14 @@ from app.schemas.user import (
 )
 
 from app.security.auth import bearer_scheme
-from app.security.password import hash_password, verify_password
-from app.services.recovery import check_recovery_code, issue_recovery_code
+from app.security.password import verify_password
+from app.services import mailer
+from app.services.company import get_settings
+from app.services.recovery import (
+    can_email_password,
+    emailed_password_message,
+    replace_with_emailed_password,
+)
 from app.services.password_reset import complete_reset, find_valid
 from app.services.login_limit import (
     LOGIN_LOCK_MINUTES,
@@ -384,70 +390,46 @@ def complete_password_reset(
     if found is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=INVALID_RESET)
     reset, user = found
-    code = complete_reset(db, reset, user, data.new_password)
+    complete_reset(db, reset, user, data.new_password)
     db.commit()
-    return {"message": "Password updated", "recovery_code": code}
+    return {"message": "Password updated"}
 
 
 # ============================================================
-# FORGOT PASSWORD WITH THE RECOVERY CODE (no session)
+# FORGOT PASSWORD: A NEW PASSWORD BY EMAIL (no session)
 # ============================================================
 
-INVALID_RECOVERY = "Invalid email or recovery code"
+FORGOT_MESSAGE = "If the email is registered, a new password is on its way"
 
 
 @router.post(
-    "/recover",
-    summary="Choose a new password with the email and the one-time recovery code"
+    "/forgot-password",
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Send a new password to the user's email; it must be changed after logging in"
 )
-def recover_password(
-    data: PasswordRecover,
+def forgot_password(
+    data: ForgotPassword,
+    background: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
-    # Comparte el contador de intentos del login: no se puede adivinar el código
-    # probando muchos, y un código mal escrito cuenta como un intento fallido.
-    attempt = get_attempt(db, data.email)
-
-    wait = seconds_locked(attempt)
-    if wait:
-        db.commit()
-        raise too_many_attempts(wait)
-
+    # Pedido del profesor (2026-12-01): la contraseña se reemplaza en ese momento por una
+    # nueva que llega al correo, y al entrar el sistema obliga a elegir una propia
+    # (must_change_password). Responde lo mismo exista o no el correo.
     user = db.scalar(
         select(User).where(User.email == data.email).with_for_update()
     )
-
-    # El mismo mensaje si el correo no existe, está inactivo o el código no coincide
-    if not user or not user.is_active or not check_recovery_code(user, data.recovery_code):
-        wait = register_failure(attempt)
-        db.commit()
-        if wait:
-            raise too_many_attempts(wait)
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=INVALID_RECOVERY
-        )
-
-    # El código se gasta: recibe uno nuevo. Se cierran todas sus sesiones y se anulan
-    # los enlaces pendientes, por si alguien más los tenía.
     now = get_utc_now()
-    user.password_hash = hash_password(data.new_password)
-    user.must_change_password = False
-    code = issue_recovery_code(user)
-    db.execute(
-        update(RefreshToken)
-        .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
-        .values(revoked_at=now)
-    )
-    db.execute(
-        update(PasswordResetToken)
-        .where(PasswordResetToken.user_id == user.id, PasswordResetToken.used_at.is_(None))
-        .values(used_at=now)
-    )
-    clear_attempts(db, data.email)
-    db.commit()
 
-    return {"message": "Password updated", "recovery_code": code}
+    if user and user.is_active and can_email_password(user, now):
+        password = replace_with_emailed_password(db, user, now)
+        subject, text, html = emailed_password_message(user.full_name, get_settings(db).name, password)
+        db.commit()
+        # Después de responder: la demora del envío no revela si el correo existe
+        background.add_task(mailer.send_email, user.email, user.full_name, subject, text, html)
+    else:
+        db.commit()
+
+    return {"message": FORGOT_MESSAGE}
 
 
 # ============================================================

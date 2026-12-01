@@ -255,10 +255,6 @@ html, body, #root { height: 100%; }
 .ex-note { margin: 0; font-size: 14px; }
 .ex-form .bd-seg { width: fit-content; max-width: 100%; }
 
-/* Código de recuperación (pages/password/RecoveryCode.tsx) */
-.rc-code { display: block; padding: var(--space-4); border: 2px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--surface-sunken); color: var(--ink); font-size: clamp(20px, 6vw, 28px); font-weight: 700; letter-spacing: 0.08em; text-align: center; overflow-wrap: anywhere; }
-.rc-actions { flex-wrap: wrap; gap: var(--space-2); }
-.rc-note { margin: 0; display: flex; gap: var(--space-2); align-items: center; }
 .lg-link { justify-self: center; }
 
 /* Panel técnico de soporte (pages/SupportPage.tsx) */

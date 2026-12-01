@@ -82,7 +82,6 @@ export function SupportPage() {
               <span key={role} className="sp-pair"><dt>{ROLE_LABELS[role] ?? role}</dt><dd>{c.active} {c.active === 1 ? 'activo' : 'activos'}{c.inactive ? ` · ${c.inactive} ${c.inactive === 1 ? 'inactivo' : 'inactivos'}` : ''}</dd></span>
             ))}
             <dt>Deben elegir su contraseña</dt><dd>{s.users.pending_password_change}</dd>
-            <dt>Sin código de recuperación</dt><dd>{s.users.without_recovery_code}</dd>
           </dl>
           {s.users.locked_emails.length > 0 && (
             <Notice tone="pending" title="Bloqueados ahora por intentos fallidos">

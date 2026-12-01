@@ -259,6 +259,8 @@ Detalle completo en `docs/flows/movimientos-inventario.md`.
 - **Ayuda contextual:** ícono (i) junto a los campos difíciles. Al pulsarlo explica el campo, y funciona igual en el celular. Está en el componente `Field` (prop `info`) y en `InfoTip`.
 - **Pruebas:** backend 225 (más las de concurrencia); frontend 63. Se comprobó en el navegador contra `aroma_test`, a 1366 y 390 px: soporte, el reseteo del coordinador, el primer ingreso con código, la recuperación desde el login, el código ya usado (rechazado) y la ayuda (i).
 
+**Recuperar la contraseña por correo (2026-12-01), rama `feature/recuperar-por-correo`.** Pedido del profesor: en vez del código de recuperación, «¿Olvidaste la contraseña?» envía una contraseña nueva al correo, que reemplaza a la anterior en ese momento (decisión de la usuaria), y al entrar obliga a elegir una propia con `must_change_password`. El correo sale por un Google Apps Script con el Gmail del proyecto, porque Render gratuito bloquea SMTP y Brevo pedía un plan de pago (decisión de la usuaria; pasos en `docs/operacion/correo-gmail.md`). Migración `0009`: borra `recovery_code_hash` y agrega `password_emailed_at` (un correo cada 2 minutos por cuenta). Ver `docs/flows/usuarios.md`.
+
 ### F. Roles y permisos
 
 Las reglas acordadas para los movimientos son:

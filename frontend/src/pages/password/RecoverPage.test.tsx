@@ -4,10 +4,9 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { ToastProvider } from '../../components/ui'
 import { RecoverPage } from './RecoverPage'
-import { ApiError, describeDetail } from '../../lib/errors'
 
-const recover = vi.fn()
-vi.mock('../../api/endpoints', () => ({ recoverPassword: (...a: unknown[]) => recover(...a) }))
+const forgot = vi.fn()
+vi.mock('../../api/endpoints', () => ({ forgotPassword: (...a: unknown[]) => forgot(...a) }))
 vi.mock('../../app/ThemeProvider', () => ({ useTheme: () => ({ tenant: { name: 'Aroma Cacao S.A.', shortName: 'Aroma Cacao' } }) }))
 
 function renderPage() {
@@ -23,47 +22,32 @@ function renderPage() {
   )
 }
 
-async function fill(code = 'abcd efgh jkmn') {
-  await userEvent.type(screen.getByRole('textbox', { name: /Correo/ }), 'luis@x.ec')
-  await userEvent.type(screen.getByRole('textbox', { name: /Código de recuperación/ }), code)
-  await userEvent.type(screen.getByLabelText(/Contraseña nueva/), 'Recuperada123')
-  await userEvent.type(screen.getByLabelText(/Repite la contraseña/), 'Recuperada123')
-  await userEvent.click(screen.getByRole('button', { name: /Cambiar contraseña/ }))
-}
-
-describe('Recuperar contraseña con el código, sin el coordinador', () => {
-  it('cambia la contraseña y muestra el código nuevo antes de volver al login', async () => {
-    recover.mockResolvedValueOnce('NNNN-PPPP-QQQQ')
+describe('Recuperar contraseña por correo', () => {
+  it('pide solo el correo y avisa que revise su bandeja', async () => {
+    forgot.mockResolvedValueOnce(undefined)
     renderPage()
-    await fill()
-    await waitFor(() => expect(recover).toHaveBeenCalledWith({ email: 'luis@x.ec', recovery_code: 'abcd efgh jkmn', new_password: 'Recuperada123' }))
-    expect(await screen.findByText('NNNN-PPPP-QQQQ')).toBeInTheDocument()
-    await userEvent.click(screen.getByLabelText(/Ya guardé mi código/))
+    expect(screen.queryByLabelText(/Contraseña nueva/)).not.toBeInTheDocument()
+    await userEvent.type(screen.getByRole('textbox', { name: /Correo/ }), ' luis@x.ec ')
+    await userEvent.click(screen.getByRole('button', { name: /Enviar contraseña nueva/ }))
+    await waitFor(() => expect(forgot).toHaveBeenCalledWith('luis@x.ec'))
+    expect(await screen.findByText('Revisa tu correo')).toBeInTheDocument()
+    expect(screen.getByText(/te pedirá que elijas una propia/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /Ir a iniciar sesión/ }))
     expect(await screen.findByText('Pantalla de login')).toBeInTheDocument()
   })
 
-  it('explica cuando el correo o el código no coinciden', async () => {
-    const detail = 'Invalid email or recovery code'
-    recover.mockRejectedValueOnce(new ApiError(400, detail, { ...describeDetail(detail, 400) }))
+  it('no envía un correo mal escrito', async () => {
+    forgot.mockClear()
     renderPage()
-    await fill()
-    expect(await screen.findByText('El correo o el código no coinciden')).toBeInTheDocument()
+    await userEvent.type(screen.getByRole('textbox', { name: /Correo/ }), 'luis')
+    await userEvent.click(screen.getByRole('button', { name: /Enviar contraseña nueva/ }))
+    expect(await screen.findByText('Escribe tu correo.')).toBeInTheDocument()
+    expect(forgot).not.toHaveBeenCalled()
   })
 
-  it('no envía un código incompleto', async () => {
-    recover.mockClear()
+  it('el ícono (i) explica que hay que cambiarla al entrar', async () => {
     renderPage()
-    await fill('ABCD')
-    expect(await screen.findByText(/El código tiene 12 letras y números/)).toBeInTheDocument()
-    expect(recover).not.toHaveBeenCalled()
-  })
-
-  it('el ícono (i) explica qué es el código', async () => {
-    renderPage()
-    await userEvent.click(screen.getByRole('button', { name: /Qué es «Código de recuperación»/ }))
-    expect(screen.getByRole('note')).toHaveTextContent(/cuando elegiste tu contraseña/)
-    await userEvent.keyboard('{Escape}')
-    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Qué es «Correo»/ }))
+    expect(screen.getByRole('note')).toHaveTextContent(/tendrás que elegir una propia/)
   })
 })

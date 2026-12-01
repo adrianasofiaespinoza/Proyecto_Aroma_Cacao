@@ -16,7 +16,7 @@ from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.security.token_utils import hash_token
 from app.services.login_limit import clear_attempts
-from app.services.recovery import new_session_password
+from app.services.recovery import set_own_password
 
 RESET_TTL = timedelta(hours=24)
 
@@ -62,13 +62,10 @@ def find_valid(db: Session, token: str, lock: bool = False) -> tuple[PasswordRes
     return reset, user
 
 
-def complete_reset(db: Session, reset: PasswordResetToken, user: User, new_password: str) -> str | None:
-    """Fija la contraseña elegida por el usuario y cierra todas sus sesiones. No hace commit.
-
-    Devuelve su código de recuperación nuevo si le corresponde (services/recovery.py).
-    """
+def complete_reset(db: Session, reset: PasswordResetToken, user: User, new_password: str) -> None:
+    """Fija la contraseña elegida por el usuario y cierra todas sus sesiones. No hace commit."""
     now = utc_now()
-    code = new_session_password(db, user, new_password)
+    set_own_password(user, new_password)
     reset.used_at = now
     db.execute(
         update(RefreshToken)
@@ -77,4 +74,3 @@ def complete_reset(db: Session, reset: PasswordResetToken, user: User, new_passw
     )
     # Si estaba bloqueado por intentos fallidos, puede entrar de inmediato
     clear_attempts(db, user.email)
-    return code

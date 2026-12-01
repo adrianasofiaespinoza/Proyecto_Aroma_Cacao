@@ -45,7 +45,7 @@ export function UsersPage() {
   const [tried, setTried] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [toggling, setToggling] = useState<User | null>(null)
-  // Resetear (respaldo del código de recuperación): contraseña temporal + enlace, a la vez.
+  // Resetear (respaldo de «¿Olvidaste la contraseña?» por correo): contraseña temporal + enlace, a la vez.
   // Se pide confirmación y se muestran una sola vez.
   const [resetting, setResetting] = useState<User | null>(null)
   const [resetBusy, setResetBusy] = useState(false)
@@ -189,7 +189,7 @@ export function UsersPage() {
             <Field label="Nombre completo" htmlFor="u-name" required error={errors.name}><TextInput id="u-name" value={form.full_name} onChange={(e) => set('full_name', e.target.value)} maxLength={100} /></Field>
             <Field label="Correo" htmlFor="u-email" required className="bd-span" error={errors.email}><TextInput id="u-email" type="email" icon="envelope" value={form.email} onChange={(e) => set('email', e.target.value)} maxLength={100} autoComplete="off" /></Field>
             {isNew && (
-              <Field label="Contraseña inicial" htmlFor="u-pass" required className="bd-span" error={errors.password} hint="Mínimo 8 caracteres. Entrégasela en persona: al entrar deberá elegir la suya." info="Sirve para un solo ingreso. Al entrar, el sistema obliga a la persona a elegir su propia contraseña y le muestra su código de recuperación. Tú nunca conocerás su contraseña final.">
+              <Field label="Contraseña inicial" htmlFor="u-pass" required className="bd-span" error={errors.password} hint="Mínimo 8 caracteres. Entrégasela en persona: al entrar deberá elegir la suya." info="Sirve para un solo ingreso. Al entrar, el sistema obliga a la persona a elegir su propia contraseña . Tú nunca conocerás su contraseña final.">
                 <TextInput id="u-pass" type="password" icon="lock" value={form.password} onChange={(e) => set('password', e.target.value)} maxLength={128} autoComplete="new-password" />
               </Field>
             )}
@@ -211,7 +211,7 @@ export function UsersPage() {
           consequences={[['Usuario', `${resetting.username} · ${resetting.email}`], ['Contraseña actual', 'Deja de servir ahora'], ['Sesiones abiertas', 'Se cierran ahora'], ['Enlaces anteriores', 'Dejan de servir']]}
         >
           <p style={{ margin: 0 }}>
-            Úsalo solo si {resetting.full_name} olvidó su contraseña y tampoco tiene su código de recuperación.
+            Úsalo si {resetting.full_name} olvidó su contraseña y no puede recuperarla por correo (desde «¿Olvidaste la contraseña?» en el inicio de sesión).
             Recibirás una contraseña temporal y un enlace: entrégale cualquiera de los dos. En ambos casos elegirá una contraseña nueva que tú no vas a conocer.
           </p>
         </ConfirmDialog>
@@ -239,7 +239,7 @@ export function UsersPage() {
                 <Button variant="secondary" icon={copied === 'link' ? 'check-lg' : 'clipboard-check'} onClick={() => void copy('link')}>{copied === 'link' ? 'Copiado' : 'Copiar'}</Button>
               </div>
             </Field>
-            <p className="bd-muted" style={{ margin: 0 }}>Al elegir su contraseña recibirá un código de recuperación nuevo, para no depender de ti la próxima vez.</p>
+            <p className="bd-muted" style={{ margin: 0 }}>La próxima vez puede recuperarla sola desde «¿Olvidaste la contraseña?»: le llega una contraseña nueva al correo.</p>
           </div>
         </Modal>
       )}

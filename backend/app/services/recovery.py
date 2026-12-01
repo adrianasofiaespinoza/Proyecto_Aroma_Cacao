@@ -1,42 +1,36 @@
-"""Código de recuperación y contraseña temporal (decisión de la usuaria, 2026-11-27).
+"""Contraseñas que escribe el sistema y no la persona (pedido del profesor, 2026-12-01).
 
-- Código de recuperación: se le muestra a la persona una sola vez, al elegir su contraseña.
-  Si la olvida, en el login escribe su correo y el código, y elige una nueva sin depender
-  del coordinador. Sirve una sola vez: al usarlo recibe uno nuevo. Se guarda solo su hash.
-- Contraseña temporal: la genera el coordinador (o soporte) como respaldo. Sirve para un
-  solo ingreso, porque al entrar el sistema obliga a cambiarla (must_change_password).
+- «¿Olvidaste la contraseña?»: la persona escribe su correo y el sistema le envía una
+  contraseña nueva. Reemplaza a la anterior en ese momento.
+- Reseteo del coordinador (o soporte), como respaldo: contraseña temporal y enlace.
+
+En los dos casos must_change_password queda en True y, al entrar, el sistema obliga a
+elegir una propia, que la deja en False. Se guarda solo el hash Argon2id.
 """
 
+import html
+import os
 import secrets
+from datetime import datetime, timedelta
 
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
+from app.models.password_reset_token import PasswordResetToken
+from app.models.refresh_token import RefreshToken
 from app.models.user import User
-from app.security.password import hash_password, verify_password
+from app.security.password import hash_password
+from app.services.login_limit import clear_attempts
 
 # Sin 0/O, 1/I/L ni 5/S: se copia a mano sin confundirse
 ALPHABET = "ABCDEFGHJKMNPQRTUVWXYZ2346789"
 
+# Como máximo un correo cada 2 minutos por cuenta: nadie puede llenar la bandeja de otro
+EMAIL_COOLDOWN = timedelta(minutes=2)
+
 
 def _random(n: int) -> str:
     return "".join(secrets.choice(ALPHABET) for _ in range(n))
-
-
-def normalize_code(code: str) -> str:
-    """Acepta minúsculas, espacios y guiones: «abcd efgh-jkmn» = «ABCD-EFGH-JKMN»."""
-    raw = "".join(ch for ch in code.upper() if ch.isalnum())
-    return "-".join(raw[i:i + 4] for i in range(0, len(raw), 4))
-
-
-def issue_recovery_code(user: User) -> str:
-    """Genera un código nuevo (anula el anterior) y devuelve el texto en claro. No hace commit."""
-    code = "-".join(_random(4) for _ in range(3))
-    user.recovery_code_hash = hash_password(code)
-    return code
-
-
-def check_recovery_code(user: User, code: str) -> bool:
-    return bool(user.recovery_code_hash) and verify_password(normalize_code(code), user.recovery_code_hash)
 
 
 def temporary_password() -> str:
@@ -44,10 +38,70 @@ def temporary_password() -> str:
     return f"{_random(5)}-{_random(5)}"
 
 
-def new_session_password(db: Session, user: User, password: str) -> str | None:
-    """Fija una contraseña elegida por la persona. Si venía de una temporal o inicial
-    (o no tenía código), le entrega su código de recuperación. No hace commit."""
-    needs_code = user.must_change_password or not user.recovery_code_hash
+def set_own_password(user: User, password: str) -> None:
+    """La persona eligió su contraseña: deja de estar obligada a cambiarla. No hace commit."""
     user.password_hash = hash_password(password)
     user.must_change_password = False
-    return issue_recovery_code(user) if needs_code else None
+
+
+def can_email_password(user: User, now: datetime) -> bool:
+    return user.password_emailed_at is None or user.password_emailed_at + EMAIL_COOLDOWN <= now
+
+
+def replace_with_emailed_password(db: Session, user: User, now: datetime) -> str:
+    """Fija una contraseña nueva que se enviará por correo. Devuelve el texto en claro. No hace commit.
+
+    La anterior deja de servir, se cierran sus sesiones y se anulan los enlaces pendientes.
+    """
+    password = temporary_password()
+    user.password_hash = hash_password(password)
+    user.must_change_password = True
+    user.password_emailed_at = now
+    db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=now)
+    )
+    db.execute(
+        update(PasswordResetToken)
+        .where(PasswordResetToken.user_id == user.id, PasswordResetToken.used_at.is_(None))
+        .values(used_at=now)
+    )
+    # Si estaba bloqueado por intentos fallidos, puede entrar de inmediato con la nueva
+    clear_attempts(db, user.email)
+    return password
+
+
+def emailed_password_message(full_name: str, company: str, password: str) -> tuple[str, str, str]:
+    """(asunto, texto, html) del correo con la contraseña nueva."""
+    app_url = os.getenv("APP_URL", "").rstrip("/")
+    login_url = f"{app_url}/login" if app_url else ""
+    subject = f"Tu contraseña nueva de la bodega de {company}"
+
+    text = (
+        f"Hola, {full_name}:\n\n"
+        f"Pediste recuperar tu contraseña de la bodega de {company}. Tu contraseña nueva es:\n\n"
+        f"    {password}\n\n"
+        "La anterior ya no sirve. Entra con esta y el sistema te pedirá que elijas una propia.\n"
+        + (f"\nInicia sesión aquí: {login_url}\n" if login_url else "")
+        + "\nSi no lo pediste tú, entra con esta contraseña y cámbiala, y avísale al coordinador.\n"
+    )
+
+    name, place, secret = html.escape(full_name), html.escape(company), html.escape(password)
+    button = (
+        f'<p><a href="{html.escape(login_url)}" style="display:inline-block;padding:10px 18px;'
+        'background:#5a3e2b;color:#fff;border-radius:6px;text-decoration:none">Iniciar sesión</a></p>'
+        if login_url else ""
+    )
+    body = (
+        '<div style="font-family:Arial,sans-serif;font-size:15px;color:#2b211a;max-width:520px">'
+        f"<p>Hola, {name}:</p>"
+        f"<p>Pediste recuperar tu contraseña de la bodega de {place}. Tu contraseña nueva es:</p>"
+        f'<p style="font-family:monospace;font-size:22px;letter-spacing:2px;background:#f4ede6;'
+        f'padding:12px 16px;border-radius:6px;display:inline-block">{secret}</p>'
+        "<p>La anterior ya no sirve. Entra con esta y el sistema te pedirá que elijas una propia.</p>"
+        f"{button}"
+        '<p style="color:#6b5a4d;font-size:13px">Si no lo pediste tú, entra con esta contraseña y '
+        "cámbiala, y avísale al coordinador.</p></div>"
+    )
+    return subject, text, body

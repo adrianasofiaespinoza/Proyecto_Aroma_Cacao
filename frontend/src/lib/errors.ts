@@ -59,16 +59,13 @@ const num = (s: string | undefined) => Number(s ?? 0)
 function translate(status: number, detail: string): { code: ErrorCode; title: string; message: string; stock?: StockInfo } {
   // Antes que las reglas de lotes: «has expired» también coincidiría con la de lote vencido
   if (/Password change required/.test(detail)) {
-    return { code: 'CAMBIAR_CLAVE', title: 'Primero elige tu contraseña', message: 'Entraste con la contraseña que te dieron. Cámbiala para continuar.' }
+    return { code: 'CAMBIAR_CLAVE', title: 'Primero elige tu contraseña', message: 'Entraste con una contraseña que no elegiste tú (la que te dieron o la que te llegó al correo). Cámbiala para continuar.' }
   }
   if (/password reset link is invalid or has expired/i.test(detail)) {
     return { code: 'ENLACE_INVALIDO', title: 'El enlace ya no sirve', message: 'Ya se usó, venció o se creó uno más nuevo. Pídele otro al coordinador: cada enlace sirve una vez durante 24 horas.' }
   }
   if (/Cannot reset the password of an inactive user/.test(detail)) {
     return { code: 'DATOS_INVALIDOS', title: 'El usuario está inactivo', message: 'Reactívalo antes de resetear su contraseña.' }
-  }
-  if (/Invalid email or recovery code/.test(detail)) {
-    return { code: 'CODIGO_INVALIDO', title: 'El correo o el código no coinciden', message: 'Revisa los dos. El código sirve una sola vez: si ya lo usaste, vale el último que te mostró el sistema. Si no lo tienes, pídele al coordinador que resetee tu contraseña.' }
   }
   if (/Support accounts cannot access warehouse data/.test(detail)) {
     return { code: 'SIN_PERMISO', title: 'Soporte no ve los datos de la bodega', message: 'La cuenta de soporte solo usa el panel técnico, Usuarios y Configuración.' }
