@@ -35,7 +35,8 @@ No existe un endpoint para restablecer contraseñas: se mantiene la herramienta 
     - Responde lo mismo si el correo no existe o la cuenta está inactiva, y en esos casos no envía nada. El correo se envía después de responder, así que la demora tampoco revela si existe.
     - Como máximo **un correo cada 2 minutos por cuenta** (`users.password_emailed_at`, revisión `0009`): nadie puede llenar la bandeja de otro ni cambiarle la contraseña una y otra vez.
   - **Correo:** se elige con `EMAIL_BACKEND` en `backend/.env` (ver `backend/.env.example`):
-    - `brevo` en Render: el plan gratuito de Render bloquea los puertos SMTP, así que se usa la API HTTP de Brevo (gratis hasta 300 correos al día). Necesita `BREVO_API_KEY` y `EMAIL_FROM` con un remitente verificado en Brevo.
+    - `gmail_script` en Render: el plan gratuito de Render bloquea los puertos SMTP, así que el backend le pide el envío a un Google Apps Script publicado con el Gmail del proyecto (gratis, unos 100 correos al día, sin dominio propio). Necesita `GMAIL_SCRIPT_URL` y `GMAIL_SCRIPT_SECRET`. Pasos en `docs/operacion/correo-gmail.md` (decisión de la usuaria, 2026-12-01: Brevo pedía elegir un plan de pago).
+    - `brevo`, con `BREVO_API_KEY` y `EMAIL_FROM` (remitente verificado), por si más adelante tienen cuenta.
     - `smtp` para un plan pagado o un servidor propio; `console` en desarrollo (muestra el correo en la terminal).
     - `APP_URL` (opcional) agrega al correo el botón «Iniciar sesión».
     - Sin configurar, no se envía nada y queda un aviso en el registro.

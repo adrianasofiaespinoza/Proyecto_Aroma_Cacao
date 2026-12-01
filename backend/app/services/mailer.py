@@ -1,7 +1,9 @@
 """Envío de correos. Se elige con EMAIL_BACKEND (ver backend/.env.example):
 
-- brevo: API HTTP de Brevo. Es la que se usa en Render, porque el plan gratuito bloquea
-  los puertos SMTP (25, 465 y 587). Necesita BREVO_API_KEY y EMAIL_FROM.
+- gmail_script: un Google Apps Script publicado con la cuenta de Gmail del proyecto
+  (docs/operacion/correo-gmail.md). Es la que se usa en Render, porque el plan gratuito
+  bloquea los puertos SMTP (25, 465 y 587). Necesita GMAIL_SCRIPT_URL y GMAIL_SCRIPT_SECRET.
+- brevo: API HTTP de Brevo. Necesita BREVO_API_KEY y EMAIL_FROM.
 - smtp: servidor SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD). Para un plan pagado
   o un servidor propio.
 - console: solo desarrollo. Escribe el correo completo en la terminal en vez de enviarlo.
@@ -35,6 +37,8 @@ def send_email(to: str, to_name: str, subject: str, text: str, html: str) -> boo
     """Envía un correo. Devuelve True si el proveedor lo aceptó."""
     backend = os.getenv("EMAIL_BACKEND", "").strip().lower()
     try:
+        if backend == "gmail_script":
+            return _send_gmail_script(to, to_name, subject, text, html)
         if backend == "brevo":
             return _send_brevo(to, to_name, subject, text, html)
         if backend == "smtp":
@@ -48,6 +52,35 @@ def send_email(to: str, to_name: str, subject: str, text: str, html: str) -> boo
     except Exception:
         logger.exception("No se pudo enviar el correo «%s» con %s", subject, backend)
         return False
+
+
+def _send_gmail_script(to: str, to_name: str, subject: str, text: str, html: str) -> bool:
+    url = os.getenv("GMAIL_SCRIPT_URL")
+    secret = os.getenv("GMAIL_SCRIPT_SECRET")
+    if not url or not secret:
+        logger.error("Faltan GMAIL_SCRIPT_URL o GMAIL_SCRIPT_SECRET: no se envió el correo «%s»", subject)
+        return False
+    body = {
+        "secret": secret,
+        "to": to,
+        "sender_name": _sender()[0],
+        "subject": subject,
+        "text": text,
+        "html": html,
+    }
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    # Google responde con una redirección a la respuesta del script; urllib la sigue sola
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        answer = json.loads(response.read().decode("utf-8") or "{}")
+    if answer.get("ok"):
+        return True
+    logger.error("El script de Gmail no envió el correo «%s»: %s", subject, str(answer.get("error"))[:300])
+    return False
 
 
 def _send_brevo(to: str, to_name: str, subject: str, text: str, html: str) -> bool:

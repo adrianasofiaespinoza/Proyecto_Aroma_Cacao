@@ -175,3 +175,51 @@ def test_email_message_escapes_html(monkeypatch):
     assert "Aroma & Cacao" in subject
     assert "https://bodega.example.com/login" in text and "ABCDE-FGHJK" in text
     assert "&lt;b&gt;Ana&lt;/b&gt;" in html and "Aroma &amp; Cacao" in html
+
+
+# ------------------------------------------------------------
+# Envío por Google Apps Script (docs/operacion/correo-gmail.md)
+# ------------------------------------------------------------
+
+class FakeResponse:
+    def __init__(self, body):
+        self.body = body
+
+    def read(self):
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def test_gmail_script_sends_with_the_secret(monkeypatch):
+    import json
+
+    calls = []
+
+    def fake_urlopen(request, timeout):
+        calls.append(json.loads(request.data))
+        return FakeResponse(b'{"ok": true}')
+
+    monkeypatch.setenv("EMAIL_BACKEND", "gmail_script")
+    monkeypatch.setenv("GMAIL_SCRIPT_URL", "https://script.google.com/macros/s/x/exec")
+    monkeypatch.setenv("GMAIL_SCRIPT_SECRET", "clave-de-prueba")
+    monkeypatch.setenv("EMAIL_FROM", "Bodega Aroma Cacao <x@example.com>")
+    monkeypatch.setattr(mailer.urllib.request, "urlopen", fake_urlopen)
+
+    assert mailer.send_email("ana@example.com", "Ana", "Asunto", "texto", "<p>html</p>") is True
+    assert calls[0]["secret"] == "clave-de-prueba"
+    assert calls[0]["to"] == "ana@example.com" and calls[0]["sender_name"] == "Bodega Aroma Cacao"
+
+
+def test_gmail_script_error_returns_false(monkeypatch):
+    monkeypatch.setenv("EMAIL_BACKEND", "gmail_script")
+    monkeypatch.setenv("GMAIL_SCRIPT_URL", "https://script.google.com/macros/s/x/exec")
+    monkeypatch.setenv("GMAIL_SCRIPT_SECRET", "mala")
+    monkeypatch.setattr(mailer.urllib.request, "urlopen", lambda request, timeout: FakeResponse(b'{"ok": false, "error": "clave incorrecta"}'))
+    assert mailer.send_email("ana@example.com", "Ana", "Asunto", "texto", "<p>html</p>") is False
+    monkeypatch.delenv("GMAIL_SCRIPT_SECRET")
+    assert mailer.send_email("ana@example.com", "Ana", "Asunto", "texto", "<p>html</p>") is False
