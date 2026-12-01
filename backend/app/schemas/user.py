@@ -88,20 +88,9 @@ class PasswordResetLink(BaseModel):
     temporary_password: str
 
 
-class RecoveryCodeRequest(BaseModel):
-    current_password: str = Field(min_length=1, max_length=128)
-
-
-class RecoveryCodeResponse(BaseModel):
-    """El código en claro se muestra una sola vez; se guarda solo su hash."""
-    recovery_code: str
-
-
-class PasswordRecover(BaseModel):
-    """«¿Olvidaste la contraseña?» en el login: correo + código de recuperación."""
+class ForgotPassword(BaseModel):
+    """«¿Olvidaste la contraseña?» en el login: solo el correo."""
     email: EmailStr
-    recovery_code: str = Field(min_length=1, max_length=40)
-    new_password: str = Field(min_length=8, max_length=128)
 
 
 class PasswordResetInfo(BaseModel):

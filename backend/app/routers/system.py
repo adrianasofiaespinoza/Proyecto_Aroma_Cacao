@@ -102,11 +102,6 @@ def system_status(
                     User.role != SUPPORT_ROLE, User.is_active.is_(True), User.must_change_password.is_(True)
                 )
             ),
-            "without_recovery_code": count(
-                select(func.count()).select_from(User).where(
-                    User.role != SUPPORT_ROLE, User.is_active.is_(True), User.recovery_code_hash.is_(None)
-                )
-            ),
             # Correos bloqueados ahora por intentos fallidos (se liberan solos a los 15 min)
             "locked_emails": db.scalars(
                 select(LoginAttempt.email).where(LoginAttempt.locked_until > now).order_by(LoginAttempt.email)

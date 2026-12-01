@@ -1,45 +1,34 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import * as api from '../../api/endpoints'
-import { Button, Field, Notice, TextInput, useToast } from '../../components/ui'
+import { Button, Field, Notice, TextInput } from '../../components/ui'
 import { describeError } from '../../lib/errors'
-import { RecoveryCodeView } from './RecoveryCode'
 import { AuthFrame, AuthHeading } from '../AuthFrame'
 
-const MIN_PASSWORD = 8
-
 /**
- * /recuperar: «¿Olvidaste la contraseña?». La persona elige una nueva con su correo y su
- * código de recuperación, sin depender del coordinador (decisión de la usuaria, 2026-11-27).
+ * /recuperar: «¿Olvidaste la contraseña?» (pedido del profesor, 2026-12-01). La persona escribe
+ * su correo y le llega una contraseña nueva, que reemplaza a la anterior. Al entrar con ella,
+ * el sistema la obliga a elegir una propia.
  */
 export function RecoverPage() {
-  const toast = useToast()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
-  const [code, setCode] = useState('')
-  const [next, setNext] = useState('')
-  const [confirm, setConfirm] = useState('')
-  const [show, setShow] = useState(false)
   const [touched, setTouched] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ title: string; message: string; code?: string } | null>(null)
-  const [newCode, setNewCode] = useState<string | null>(null)
+  const [sentTo, setSentTo] = useState<string | null>(null)
 
-  const errors = {
-    email: !/^\S+@\S+\.\S+$/.test(email.trim()) ? 'Escribe tu correo.' : undefined,
-    code: code.replace(/[^a-z0-9]/gi, '').length < 12 ? 'El código tiene 12 letras y números, por ejemplo ABCD-EFGH-JKMN.' : undefined,
-    next: next.length < MIN_PASSWORD ? `Debe tener al menos ${MIN_PASSWORD} caracteres.` : undefined,
-    confirm: confirm !== next ? 'No coincide con la contraseña nueva.' : undefined,
-  }
+  const emailError = !/^\S+@\S+\.\S+$/.test(email.trim()) ? 'Escribe tu correo.' : undefined
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setTouched(true)
     setError(null)
-    if (Object.values(errors).some(Boolean)) return
+    if (emailError) return
     setBusy(true)
     try {
-      setNewCode(await api.recoverPassword({ email: email.trim(), recovery_code: code.trim(), new_password: next }))
+      await api.forgotPassword(email.trim())
+      setSentTo(email.trim())
     } catch (err) {
       setError(describeError(err))
     } finally {
@@ -47,49 +36,39 @@ export function RecoverPage() {
     }
   }
 
-  const type = show ? 'text' : 'password'
   return (
-    <AuthFrame long onSubmit={submit}>
-          {newCode ? (
-            <>
-              <AuthHeading eyebrow="Recuperar contraseña" title="Contraseña cambiada">Ya puedes entrar con tu contraseña nueva. Tu código anterior dejó de servir: este es el nuevo.</AuthHeading>
-              <RecoveryCodeView
-                code={newCode}
-                doneLabel="Ir a iniciar sesión"
-                onDone={() => {
-                  toast.ok(<><b>Listo.</b> Entra con tu contraseña nueva.</>)
-                  navigate('/login', { replace: true })
-                }}
-              />
-            </>
-          ) : (
-            <>
-              <AuthHeading eyebrow="¿Olvidaste la contraseña?" title="Recuperar contraseña">Usa el código de recuperación que guardaste al elegir tu contraseña.</AuthHeading>
-              {error && <Notice tone="danger" title={error.title} code={error.code}>{error.message}</Notice>}
-              <Field label="Correo" htmlFor="rc-email" required error={touched ? errors.email : undefined}>
-                <TextInput id="rc-email" icon="envelope" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
-              </Field>
-              <Field
-                label="Código de recuperación"
-                htmlFor="rc-code"
-                required
-                info="Te lo mostró el sistema cuando elegiste tu contraseña. Tiene 12 letras y números en 3 grupos. Da igual si lo escribes en mayúsculas o minúsculas, con o sin guiones."
-                error={touched ? errors.code : undefined}
-              >
-                <TextInput id="rc-code" icon="lock" className="bd-mono" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} placeholder="ABCD-EFGH-JKMN" value={code} onChange={(e) => setCode(e.target.value)} maxLength={20} />
-              </Field>
-              <Field label="Contraseña nueva" htmlFor="rc-new" required hint={`Al menos ${MIN_PASSWORD} caracteres.`} error={touched ? errors.next : undefined}>
-                <TextInput id="rc-new" icon="lock" type={type} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
-              </Field>
-              <Field label="Repite la contraseña" htmlFor="rc-confirm" required error={touched ? errors.confirm : undefined}>
-                <TextInput id="rc-confirm" icon="lock" type={type} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-              </Field>
-              <Button variant="ghost" icon={show ? 'eye-slash' : 'eye'} onClick={() => setShow((s) => !s)}>{show ? 'Ocultar contraseñas' : 'Mostrar contraseñas'}</Button>
-              <Button variant="primary" size="xl" block icon="check-lg" type="submit" loading={busy}>Cambiar contraseña</Button>
-              <p className="login-text">¿No tienes el código? Pídele al coordinador que resetee tu contraseña.</p>
-              <Button variant="ghost" icon="chevron-left" onClick={() => navigate('/login')}>Volver a iniciar sesión</Button>
-            </>
-          )}
+    <AuthFrame onSubmit={submit}>
+      {sentTo ? (
+        <>
+          <AuthHeading eyebrow="Recuperar contraseña" title="Revisa tu correo" />
+          <Notice tone="ok" title="Pedido recibido">
+            Si <b>{sentTo}</b> está registrado, en unos minutos te llegará una contraseña nueva. Revisa también la carpeta de spam.
+          </Notice>
+          <p className="login-text">
+            Tu contraseña anterior ya no sirve. Entra con la del correo y el sistema te pedirá que elijas una propia.
+          </p>
+          <Button variant="primary" size="xl" block icon="box-arrow-in-right" onClick={() => navigate('/login')}>Ir a iniciar sesión</Button>
+          <p className="login-text">¿No te llegó? Puedes pedir otra en 2 minutos, o pedirle al coordinador que resetee tu contraseña.</p>
+        </>
+      ) : (
+        <>
+          <AuthHeading eyebrow="¿Olvidaste la contraseña?" title="Recuperar contraseña">
+            Escribe tu correo y te enviaremos una contraseña nueva.
+          </AuthHeading>
+          {error && <Notice tone="danger" title={error.title} code={error.code}>{error.message}</Notice>}
+          <Field
+            label="Correo"
+            htmlFor="rc-email"
+            required
+            info="El correo con el que entras al sistema. La contraseña nueva reemplaza a la anterior y, al entrar con ella, tendrás que elegir una propia."
+            error={touched ? emailError : undefined}
+          >
+            <TextInput id="rc-email" icon="envelope" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+          </Field>
+          <Button variant="primary" size="xl" block icon="envelope" type="submit" loading={busy}>Enviar contraseña nueva</Button>
+          <Button variant="ghost" icon="chevron-left" onClick={() => navigate('/login')}>Volver a iniciar sesión</Button>
+        </>
+      )}
     </AuthFrame>
   )
 }

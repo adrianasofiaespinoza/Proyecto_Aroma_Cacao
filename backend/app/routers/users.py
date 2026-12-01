@@ -17,8 +17,6 @@ from app.models.user import User
 from app.schemas.user import (
     PasswordChange,
     PasswordResetLink,
-    RecoveryCodeRequest,
-    RecoveryCodeResponse,
     UserCreate,
     UserResponse,
     UserUpdate,
@@ -28,7 +26,7 @@ from app.security.password import hash_password, verify_password
 from app.security.token_utils import hash_token
 from app.services.login_limit import clear_attempts
 from app.services.password_reset import create_reset
-from app.services.recovery import issue_recovery_code, new_session_password, temporary_password
+from app.services.recovery import set_own_password, temporary_password
 
 
 # Soporte (equipo de desarrollo) también administra usuarios: crea al primer coordinador
@@ -87,7 +85,7 @@ def change_my_password(
             detail="New password must be different from the current one"
         )
 
-    recovery_code = new_session_password(db, current_user, data.new_password)
+    set_own_password(current_user, data.new_password)
 
     # Se cierran las demás sesiones persistentes; la actual se conserva si envía su refresh token
     stmt = update(RefreshToken).where(
@@ -106,45 +104,7 @@ def change_my_password(
 
     db.commit()
 
-    # Si venía de una contraseña inicial o temporal, recibe su código de recuperación
-    # (se muestra una sola vez). En un cambio normal conserva el que ya tenía.
-    return {
-        "message": "Password updated",
-        "recovery_code": recovery_code
-    }
-
-
-# ============================================================
-# NEW RECOVERY CODE (any role)
-# ============================================================
-
-@router.post(
-    "/me/recovery-code",
-    response_model=RecoveryCodeResponse,
-    summary="Generate a new one-time recovery code (the previous one stops working)"
-)
-def new_recovery_code(
-    data: RecoveryCodeRequest,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(
-        get_current_user
-    )
-):
-
-    # Pide la contraseña: alguien con la sesión abierta en un equipo ajeno no puede sacarlo
-    if not current_user.password_hash or not verify_password(
-        data.current_password,
-        current_user.password_hash
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Current password is incorrect"
-        )
-
-    code = issue_recovery_code(current_user)
-    db.commit()
-
-    return {"recovery_code": code}
+    return {"message": "Password updated"}
 
 
 # ============================================================
@@ -323,8 +283,8 @@ def create_password_reset(
             detail="Cannot reset the password of an inactive user"
         )
 
-    # Respaldo cuando la persona perdió también su código de recuperación. Se entregan
-    # las dos cosas y la persona usa la que prefiera (decisión de la usuaria, 2026-11-27):
+    # Respaldo cuando la persona no puede recuperarla por correo. Se entregan las dos
+    # cosas y la persona usa la que prefiera (decisión de la usuaria, 2026-11-27):
     # - contraseña temporal: sirve para un solo ingreso; al entrar debe elegir la suya.
     # - enlace: elige su contraseña sin escribir la temporal. Vence en 24 horas.
     temporary = temporary_password()

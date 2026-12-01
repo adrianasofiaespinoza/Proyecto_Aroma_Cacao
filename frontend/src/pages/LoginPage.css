@@ -95,7 +95,6 @@
 }
 /* Texto de las pantallas de contraseña dentro del mismo marco */
 .login-text { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-muted); }
-.login-form .rc-code { background: var(--surface-sunken); }
 @media (max-width: 700px) {
   .login-page { grid-template-columns: 1fr; height: auto; min-height: 100svh; }
   .login-access { overflow: visible; }

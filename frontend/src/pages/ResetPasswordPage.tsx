@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router'
 import * as api from '../api/endpoints'
 import { Button, Field, LoadingRows, Notice, TextInput, useToast } from '../components/ui'
 import { describeError } from '../lib/errors'
-import { RecoveryCodeView } from './password/RecoveryCode'
 import { AuthFrame, AuthHeading } from './AuthFrame'
 
 const MIN_PASSWORD = 8
@@ -26,7 +25,6 @@ export function ResetPasswordPage() {
   const [touched, setTouched] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ title: string; message: string } | null>(null)
-  const [code, setCode] = useState<string | null>(null)
   const done = () => {
     toast.ok(<><b>Contraseña guardada.</b> Ya puedes iniciar sesión con ella.</>)
     navigate('/login', { replace: true })
@@ -63,9 +61,8 @@ export function ResetPasswordPage() {
     if (errors.next || errors.confirm) return
     setBusy(true)
     try {
-      const recoveryCode = await api.completePasswordReset(token, next)
-      if (recoveryCode) setCode(recoveryCode)
-      else done()
+      await api.completePasswordReset(token, next)
+      done()
     } catch (err) {
       setError(describeError(err))
     } finally {
@@ -76,16 +73,15 @@ export function ResetPasswordPage() {
   const type = show ? 'text' : 'password'
   return (
     <AuthFrame long onSubmit={submit}>
-          <AuthHeading eyebrow="Restablecer contraseña" title={code ? 'Contraseña guardada' : 'Nueva contraseña'} />
-          {code && <RecoveryCodeView code={code} doneLabel="Ir a iniciar sesión" onDone={done} />}
-          {!code && link.status === 'checking' && <LoadingRows rows={2} label="Comprobando el enlace…" />}
-          {!code && link.status === 'invalid' && (
+          <AuthHeading eyebrow="Restablecer contraseña" title="Nueva contraseña" />
+          {link.status === 'checking' && <LoadingRows rows={2} label="Comprobando el enlace…" />}
+          {link.status === 'invalid' && (
             <>
               <Notice tone="danger" title={link.title}>{link.message}</Notice>
               <Button variant="secondary" icon="box-arrow-in-right" onClick={() => navigate('/login')}>Ir a iniciar sesión</Button>
             </>
           )}
-          {!code && link.status === 'valid' && (
+          {link.status === 'valid' && (
             <>
               <p className="login-text">Para <b>{link.name}</b> ({link.email}). Elige una contraseña que solo tú conozcas. El enlace sirve una sola vez.</p>
               {error && <Notice tone="danger" title={error.title}>{error.message}</Notice>}

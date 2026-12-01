@@ -28,18 +28,24 @@ No existe un endpoint para restablecer contraseñas: se mantiene la herramienta 
 - **Al desactivar** a un usuario se revocan todos sus refresh tokens activos. Sus tokens de acceso dejan de funcionar en la siguiente petición, porque `get_current_user` comprueba `is_active` (`403 Inactive user`).
 - **Nadie conoce la contraseña de otra persona (2026-11-25, decisión de la usuaria):**
   - Un usuario creado por el `Coordinator`, el primer Coordinator creado por consola (`create_coordinator.py` o `install.py`) y uno restablecido con `reset_password.py` quedan con `must_change_password = true`. Las cuentas de soporte no, porque las crea su propia dueña. Hasta elegir la suya, el backend responde `403 Password change required` a todo excepto `/users/me` y `/users/me/password`. En la app ve solo la pantalla «Elige tu contraseña».
-  - **Si alguien olvida su contraseña, la recupera sola con su código de recuperación** (recomendación del profesor, decisión de la usuaria, 2026-11-27: «no quiero que siempre se dependa del coordinador»):
-    - Al elegir su contraseña (primer ingreso, después de un reseteo o si todavía no tenía código), el sistema le muestra un **código de recuperación de un solo uso** (`ABCD-EFGH-JKMN`, sin caracteres confusos como 0/O o 1/I). Solo se muestra esa vez; puede copiarlo o descargarlo, y debe marcar «Ya guardé mi código» para seguir. Se guarda solo su hash Argon2id (`users.recovery_code_hash`, revisión `0008`).
-    - En el login, **«¿Olvidaste la contraseña?»** (`/recuperar`) pide el correo, el código y la contraseña nueva (`POST /auth/recover`, sin sesión). El código se gasta y recibe uno nuevo. Además, se cierran sus sesiones y se anulan los enlaces pendientes. Acepta minúsculas, espacios y guiones.
-    - Mismo mensaje si el correo no existe, está inactivo o el código no coincide. Cada intento fallido cuenta en el mismo límite del login (5 fallos → 15 minutos de bloqueo), así que no se puede adivinar el código probando.
-    - Desde su cuenta (Configuración o Cambiar contraseña) puede **generar un código nuevo** con su contraseña actual (`POST /users/me/recovery-code`); el anterior deja de servir. Un cambio de contraseña normal conserva el código que ya tenía.
-  - **Respaldo del coordinador:** si además perdió el código, el `Coordinator` (o soporte) pulsa **Resetear contraseña** en **Usuarios** (`POST /users/{id}/password-reset`). La contraseña actual de la persona deja de servir, se cierran sus sesiones y se borra su bloqueo por intentos. El sistema entrega **a la vez** (decisión de la usuaria: el coordinador no elige):
+  - **Si alguien olvida su contraseña, la recupera por correo** (pedido del profesor, 2026-12-01; reemplaza al código de recuperación de la revisión `0008`):
+    - En el login, **«¿Olvidaste la contraseña?»** (`/recuperar`) pide solo el correo (`POST /auth/forgot-password`, sin sesión, responde `202`).
+    - El sistema genera una contraseña nueva (`ABCDE-FGHJK`, sin caracteres confusos) y **reemplaza a la anterior en ese momento** (decisión de la usuaria: quien la olvidó entra con la que llega al correo). Además, pone `must_change_password = true`, cierra sus sesiones, anula los enlaces pendientes y borra su bloqueo por intentos.
+    - Le llega por correo (`services/mailer.py`, ver «Correo» abajo). Al entrar con ella ve solo «Elige tu contraseña»; al elegir la suya, `must_change_password` vuelve a `false`. Si la vuelve a olvidar, se repite el ciclo.
+    - Responde lo mismo si el correo no existe o la cuenta está inactiva, y en esos casos no envía nada. El correo se envía después de responder, así que la demora tampoco revela si existe.
+    - Como máximo **un correo cada 2 minutos por cuenta** (`users.password_emailed_at`, revisión `0009`): nadie puede llenar la bandeja de otro ni cambiarle la contraseña una y otra vez.
+  - **Correo:** se elige con `EMAIL_BACKEND` en `backend/.env` (ver `backend/.env.example`):
+    - `brevo` en Render: el plan gratuito de Render bloquea los puertos SMTP, así que se usa la API HTTP de Brevo (gratis hasta 300 correos al día). Necesita `BREVO_API_KEY` y `EMAIL_FROM` con un remitente verificado en Brevo.
+    - `smtp` para un plan pagado o un servidor propio; `console` en desarrollo (muestra el correo en la terminal).
+    - `APP_URL` (opcional) agrega al correo el botón «Iniciar sesión».
+    - Sin configurar, no se envía nada y queda un aviso en el registro.
+  - **Respaldo del coordinador:** si no puede recuperarla por correo, el `Coordinator` (o soporte) pulsa **Resetear contraseña** en **Usuarios** (`POST /users/{id}/password-reset`). La contraseña actual de la persona deja de servir, se cierran sus sesiones y se borra su bloqueo por intentos. El sistema entrega **a la vez** (decisión de la usuaria: el coordinador no elige):
     - una **contraseña temporal** de un solo ingreso, generada por el sistema: al entrar con ella debe elegir la suya (`must_change_password`);
     - un **enlace de un solo uso** (`/restablecer?token=…`, 24 horas) para elegirla sin escribir la temporal. Generar otro anula el anterior y se registra quién lo creó.
 
-    La persona usa cualquiera de los dos y recibe un código de recuperación nuevo. El `Coordinator` nunca conoce la contraseña final. Solo se guardan hashes.
+    La persona usa cualquiera de los dos. El `Coordinator` nunca conoce la contraseña final. Solo se guardan hashes.
   - No se resetean usuarios inactivos (`400`) ni cuentas de soporte (`404`).
-  - Revisiones `0006` y `0008`; pruebas en `backend/tests/test_password_reset.py` y `backend/tests/test_recovery.py`.
+  - Revisiones `0006` y `0009` (la `0009` borra `recovery_code_hash` de la `0008`); pruebas en `backend/tests/test_password_reset.py` y `backend/tests/test_forgot_password.py`.
 - El campo "Cargo" de la maqueta se omitió por decisión de la usuaria: no existe en la tabla `users`.
 
 ## 4. Interfaz (`frontend/usuarios.html`)

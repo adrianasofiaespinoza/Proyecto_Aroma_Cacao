@@ -22,7 +22,7 @@ La marca, la moneda y los módulos son parte del servicio que el equipo de desar
 
 - **Soporte** (`Support`, revisión `0005`): la cuenta del equipo de desarrollo en cada instalación. No crea, autoriza ni presta nada, así que su nombre nunca aparece en el historial de la empresa.
 - **Rol aparte con su propio panel** (recomendación del profesor, decisión de la usuaria, 2026-11-27): soporte **no ve los datos de la bodega**. Ve:
-  - **Panel técnico** (su Inicio, `GET /system/status`, solo `Support`). Muestra la conexión y la migración de la BD (con aviso si falta aplicar alguna), la versión, los módulos, los usuarios por rol, quién debe elegir su contraseña o no tiene código de recuperación, los correos bloqueados y totales sin detalle (productos, movimientos, alertas y préstamos).
+  - **Panel técnico** (su Inicio, `GET /system/status`, solo `Support`). Muestra la conexión y la migración de la BD (con aviso si falta aplicar alguna), la versión, los módulos, los usuarios por rol, quién debe elegir su contraseña, los correos bloqueados y totales sin detalle (productos, movimientos, alertas y préstamos).
   - **Usuarios:** crea usuarios de la empresa, incluido el primer coordinador, los edita, los desactiva y resetea contraseñas.
   - **Configuración** completa.
 - **En el backend**, las rutas de la bodega (productos, catálogos, movimientos, lotes, alertas, préstamos, máquinas, proveedores y exportar) usan `get_company_user`, que responde `403` a soporte. En el frontend, soporte no tiene esas pantallas ni la campana (`RequireWarehouse`, acción `ver`).
