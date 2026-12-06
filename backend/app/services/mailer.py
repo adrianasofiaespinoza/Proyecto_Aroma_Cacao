@@ -33,6 +33,18 @@ def _sender() -> tuple[str, str]:
     return name or "Bodega de mantenimiento", address
 
 
+def is_configured() -> bool:
+    """Si hay con qué enviar. Sin esto, «¿Olvidaste la contraseña?» no toca ninguna contraseña."""
+    backend = os.getenv("EMAIL_BACKEND", "").strip().lower()
+    if backend == "gmail_script":
+        return bool(os.getenv("GMAIL_SCRIPT_URL") and os.getenv("GMAIL_SCRIPT_SECRET"))
+    if backend == "brevo":
+        return bool(os.getenv("BREVO_API_KEY") and _sender()[1])
+    if backend == "smtp":
+        return bool(os.getenv("SMTP_HOST") and _sender()[1])
+    return backend == "console"
+
+
 def send_email(to: str, to_name: str, subject: str, text: str, html: str) -> bool:
     """Envía un correo. Devuelve True si el proveedor lo aceptó."""
     backend = os.getenv("EMAIL_BACKEND", "").strip().lower()
