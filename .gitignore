@@ -18,3 +18,7 @@ dist/
 .idea/
 
 backend/app/reset_password.py
+
+# Resultados de las pruebas E2E (Playwright)
+frontend/e2e-report/
+frontend/e2e-results/

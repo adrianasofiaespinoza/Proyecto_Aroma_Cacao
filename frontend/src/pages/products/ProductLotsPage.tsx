@@ -69,7 +69,7 @@ export function ProductLotsPage() {
     { key: 'exp', header: 'Vencimiento', render: (l) => <span className="bd-num">{l.expiration_date ? fmtDate(l.expiration_date) : 'Sin vencimiento'}</span> },
     { key: 'days', header: 'Días', render: (l) => <b className="bd-num" style={{ color: DAYS_COLOR[lotState(l)] }}>{lotDaysLabel(l)}</b> },
     { key: 'left', header: 'Cantidad restante', align: 'right', mobileLabel: 'Restante', render: (l) => <b className="bd-num">{fmtQty(l.remaining_quantity, unit)}</b> },
-    { key: 'state', header: 'Estado', mobile: 'badge', render: (l) => <StatusBadge status={lotState(l)} /> },
+    { key: 'state', header: 'Estado', mobile: 'badge', render: (l) => <StatusBadge status={lotState(l)} label={l.expiration_date ? undefined : 'Sin vencimiento'} /> },
   ]
 
   return (
