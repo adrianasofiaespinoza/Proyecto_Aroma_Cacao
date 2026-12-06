@@ -1,8 +1,19 @@
-# Manual de usuario · Sistema de mantenimiento Aroma Cacao
+# Manual de usuario · Bodega de mantenimiento Aroma Cacao
 
 Para el personal de la bodega de mantenimiento. Explica las tareas de todos los días según tu rol. No necesitas saber nada técnico.
 
-> Cada paso de esta guía se comprobó en el sistema el 2026-11-25. Las partes de contraseña y ayuda (i) se comprobaron el 2026-11-27, y la recuperación por correo, el 2026-12-01. Los nombres entre comillas son los textos exactos de los botones y campos.
+> Cada paso de este manual se comprobó en el sistema. La última revisión fue el 2026-12-06. Los nombres en **negrita** o entre comillas son los textos exactos de los botones y campos. Las capturas se tomaron en una copia de demostración: los nombres de personas y los datos son de ejemplo.
+
+## Contenido
+
+1. [Antes de empezar](#antes-de-empezar): roles, entrar, contraseña olvidada, celular y campana.
+2. [Operador](#operador): pedir salidas, entradas y ajustes, préstamos y devoluciones.
+3. [Coordinador](#coordinador): autorizar solicitudes, productos, lotes, importar, máquinas, proveedores y usuarios.
+4. [Solo lectura](#solo-lectura): consultar sin cambiar nada.
+5. [Para todos](#para-todos): exportar, cambiar tu contraseña, ayuda (i), cerrar sesión y errores.
+6. [Soporte técnico](#soporte-técnico): solo para el equipo que mantiene el sistema.
+
+---
 
 ## Antes de empezar
 
@@ -24,6 +35,10 @@ Lo que tu rol no puede hacer no aparece en tu pantalla.
 
 Marca **«Recordarme en este equipo»** solo en tu computadora o tu celular, nunca en uno compartido.
 
+![Inicio de sesión. Abajo está el enlace «¿Olvidaste la contraseña?».](manual/imagenes/01-login.png)
+
+![«Elige tu contraseña»: aparece al entrar con una contraseña que no elegiste tú.](manual/imagenes/03-elige-contrasena.png)
+
 ### Si olvidaste la contraseña
 
 1. En el inicio de sesión pulsa **¿Olvidaste la contraseña?**.
@@ -33,7 +48,9 @@ Marca **«Recordarme en este equipo»** solo en tu computadora o tu celular, nun
 
 Si no te llega, puedes pedir otra a los 2 minutos.
 
-**Si no puedes usar tu correo:** pídele al coordinador que **resetee tu contraseña**. Te dará una **contraseña temporal** o un **enlace**, y los dos sirven una sola vez:
+![Recuperar contraseña: solo se escribe el correo.](manual/imagenes/02-recuperar.png)
+
+**Si no puedes usar tu correo:** pídele al coordinador que **resetee tu contraseña** (ver [Usuarios](#usuarios)). Te dará una **contraseña temporal** o un **enlace**, y los dos sirven una sola vez:
 - Con la temporal, inicia sesión normalmente y el sistema te pedirá elegir la tuya.
 - Con el enlace, ábrelo y elige tu contraseña ahí mismo. Vence en 24 horas.
 
@@ -43,13 +60,21 @@ Abajo tienes **Inicio**, **Productos**, **Movimientos** y **Préstamos**. Lo dem
 
 En la computadora, esas mismas opciones están en el menú que se abre al pulsar tu nombre, arriba a la derecha.
 
+![Inicio en el celular, con la barra de abajo.](manual/imagenes/26-movil-inicio.png)
+
+![La pantalla «Más» del celular.](manual/imagenes/27-movil-mas.png)
+
 ### La campana
 
 La campana de arriba avisa del stock bajo, de las solicitudes por autorizar y de los lotes por vencer. Púlsala para ver el detalle.
 
+![La campana abierta, con las alertas activas.](manual/imagenes/11-campana.png)
+
 ---
 
 ## Operador
+
+![Inicio del operador: los cuatro botones de las tareas de todos los días y «Mis solicitudes».](manual/imagenes/04-inicio-operador.png)
 
 ### Pedir una salida (sacar repuestos de la bodega)
 
@@ -61,6 +86,8 @@ La campana de arriba avisa del stock bajo, de las solicitudes por autorizar y de
 6. Pulsa **Enviar solicitud**. Aparece «Solicitud enviada.».
 
 La solicitud queda **Pendiente**: **el stock no cambia hasta que el coordinador la autorice**. A la derecha, «Qué pasa al enviar» muestra cuánto quedaría.
+
+![Una salida lista para enviar. A la derecha, «Qué pasa al enviar» muestra el stock que quedaría.](manual/imagenes/05-salida.png)
 
 ### Pedir una entrada (llegó mercadería)
 
@@ -74,9 +101,13 @@ Si el producto usa lotes y el lote es nuevo, pídele al coordinador que lo regis
 2. En **«Cantidad contada en bodega»** escribe lo que contaste. No escribas la diferencia.
 3. Escribe el **Motivo** (obligatorio) y pulsa **Enviar solicitud**.
 
+![Un ajuste, con la ayuda (i) de «Cantidad contada en bodega» abierta.](manual/imagenes/06-ajuste-ayuda.png)
+
 ### Ver tus solicitudes
 
 En **Inicio**, el panel **Mis solicitudes** muestra las que esperan revisión. En **Movimientos** ves todas, con su estado: Pendiente, Autorizado o Rechazado.
+
+![Movimientos: todas las solicitudes, con filtros por tipo y estado.](manual/imagenes/07-movimientos.png)
 
 ### Prestar una herramienta
 
@@ -89,17 +120,23 @@ En **Inicio**, el panel **Mis solicitudes** muestra las que esperan revisión. E
 
 Una herramienta prestada no se puede sacar con una salida mientras esté fuera. Los productos con lotes no se prestan.
 
+![Préstamos: a la izquierda las herramientas prestadas, a la derecha «Nuevo préstamo».](manual/imagenes/08-prestamo.png)
+
 ### Registrar una devolución
 
 1. En **Inicio**, pulsa **Devolver**. También puedes hacerlo desde **Préstamos**, en la pestaña «Prestadas».
 2. Busca el préstamo y pulsa **Devolver**.
 3. Comprueba que la herramienta está en la bodega y en buen estado, y pulsa **Sí, ya está en bodega**. Aparece «Devolución registrada.».
 
+![Confirmación de una devolución.](manual/imagenes/09-devolver.png)
+
 ---
 
 ## Coordinador
 
 El coordinador puede hacer todo lo del operador, más lo siguiente.
+
+![Inicio del coordinador: resumen, alertas de stock bajo y solicitudes por autorizar.](manual/imagenes/10-inicio-coordinador.png)
 
 ### Autorizar o rechazar solicitudes
 
@@ -118,9 +155,15 @@ Si una salida pide más de lo disponible, el sistema muestra «La salida supera 
 
 Una solicitud autorizada no se deshace: para corregirla, registra el movimiento contrario o un ajuste.
 
+![Revisar una solicitud. Abajo, «Rechazar» y «Autorizar y aplicar al stock».](manual/imagenes/12-revisar.png)
+
+![Confirmación antes de autorizar: muestra cómo cambia el stock.](manual/imagenes/13-autorizar.png)
+
 ### Tus propias solicitudes
 
 Si en **Configuración** (menú de tu nombre) está activado **«Autorizar automáticamente las solicitudes del coordinador»**, tus solicitudes se aplican al enviarlas y aparece «Solicitud autorizada automáticamente.». Si alguna regla lo impide, por ejemplo falta stock, la solicitud queda Pendiente y el sistema te explica por qué.
+
+![Configuración del coordinador: la autorización automática y el cambio de contraseña.](manual/imagenes/23-configuracion.png)
 
 ### Productos
 
@@ -136,6 +179,12 @@ Si en **Configuración** (menú de tu nombre) está activado **«Autorizar autom
 
 Cuando un producto llega a su mínimo, aparece en **Alertas de stock bajo** en Inicio.
 
+![La lista de productos, con su stock y estado.](manual/imagenes/14-productos.png)
+
+![La ficha de un producto para editarlo.](manual/imagenes/15-producto.png)
+
+![Los lotes de un producto, con su vencimiento.](manual/imagenes/16-lotes.png)
+
 ### Importar el inventario desde Excel
 
 Para cargar muchos productos de una vez.
@@ -150,10 +199,16 @@ Para cargar muchos productos de una vez.
 
 El stock inicial queda registrado como una entrada «Carga inicial».
 
+![Importar inventario: primero la plantilla, después el archivo.](manual/imagenes/17-importar.png)
+
 ### Máquinas y proveedores
 
 - En **Máquinas**, pulsa **Nueva máquina**. Luego, en **Ver repuestos**, pulsa **Vincular repuesto** para indicar qué productos usa. Esa lista ayuda al elegir la máquina destino de una salida.
 - En **Proveedores**, pulsa **Nuevo proveedor**. Luego, en su ficha, pulsa **Agregar producto** para indicar qué ofrece y a qué precio de referencia.
+
+![Los repuestos de una máquina.](manual/imagenes/18-maquina.png)
+
+![Proveedores: la lista y la ficha con sus productos.](manual/imagenes/19-proveedores.png)
 
 ### Usuarios
 
@@ -172,6 +227,12 @@ El stock inicial queda registrado como una entrada «Carga inicial».
 
 Siempre debe quedar al menos un coordinador activo.
 
+![Usuarios. A la derecha de cada fila: editar, el candado para resetear la contraseña y el botón de apagado.](manual/imagenes/20-usuarios.png)
+
+![Confirmación antes de resetear una contraseña.](manual/imagenes/21-resetear.png)
+
+![La contraseña temporal y el enlace. Se muestran solo esta vez.](manual/imagenes/22-resetear-resultado.png)
+
 ---
 
 ## Solo lectura
@@ -183,6 +244,8 @@ Puedes consultar todo sin cambiar nada:
 - **Préstamos:** qué herramientas están fuera y quién las tiene.
 
 Si necesitas un repuesto, habla con el coordinador.
+
+![Productos en solo lectura: arriba, el aviso «Acceso de solo lectura».](manual/imagenes/28-lectura-productos.png)
 
 ---
 
@@ -197,9 +260,13 @@ Si necesitas un repuesto, habla con el coordinador.
 
 Las fechas salen en la hora de tu dispositivo, igual que en pantalla.
 
+![El menú de tu nombre: tema, exportar, cambiar contraseña y cerrar sesión.](manual/imagenes/25-menu-usuario.png)
+
+![Exportar: el inventario completo o el historial de movimientos.](manual/imagenes/29-exportar.png)
+
 ### Cambiar tu contraseña
 
-Esto es para cuando **recuerdas** tu contraseña y quieres cambiarla. Si la olvidaste, mira «Si olvidaste la contraseña» al inicio.
+Esto es para cuando **recuerdas** tu contraseña y quieres cambiarla. Si la olvidaste, mira [Si olvidaste la contraseña](#si-olvidaste-la-contraseña).
 
 Abre el menú de tu nombre, arriba a la derecha (en el celular, **Más**), y elige **Cambiar contraseña**. Si eres coordinador, elige **Configuración**: la sección **Cambiar contraseña** está al final. Luego:
 
@@ -207,9 +274,11 @@ Abre el menú de tu nombre, arriba a la derecha (en el celular, **Más**), y eli
 2. Escribe la **Contraseña nueva** dos veces.
 3. Pulsa **Cambiar contraseña**. Tus sesiones en otros equipos se cierran; en este sigues conectado.
 
+![Cambiar contraseña.](manual/imagenes/24-cambiar-contrasena.png)
+
 ### Ayuda en los formularios
 
-El ícono **(i)** junto a un campo explica qué escribir ahí. Púlsalo para leer la ayuda y vuelve a pulsarlo, o pulsa fuera, para cerrarla. Está en los campos que más dudas generan, por ejemplo «Cantidad contada en bodega», «Lote», «Mínimo» u «Orden de trabajo».
+El ícono **(i)** junto a un campo explica qué escribir ahí. Púlsalo para leer la ayuda y vuelve a pulsarlo, o pulsa fuera, para cerrarla. Está en los campos que más dudas generan, por ejemplo «Cantidad contada en bodega», «Lote», «Mínimo» u «Orden de trabajo». Hay un ejemplo en la captura de [Pedir un ajuste](#pedir-un-ajuste-el-conteo-no-coincide).
 
 ### Cerrar sesión y tema
 
@@ -220,54 +289,16 @@ En la computadora, pulsa tu nombre arriba a la derecha: ahí están **Cerrar ses
 - **«No hay conexión con el servidor»:** revisa el Wi-Fi. Lo que escribiste no se pierde: vuelve a intentarlo cuando regrese la señal.
 - **Otros mensajes:** dicen qué pasó y qué hacer. Si no se resuelve, avisa al coordinador y dile el código que aparece junto al mensaje, por ejemplo `STOCK_INSUFICIENTE · 400`.
 
-## Soporte técnico
-
-El rol **Soporte** está destinado al equipo técnico de la plataforma. Su panel muestra el estado del servicio y métricas generales, y permite administrar cuentas técnicas según sus permisos. No es un rol para las tareas diarias de la bodega. No compartas contraseñas ni capturas con información interna por canales no autorizados.
-
 ---
 
-## Capturas de pantalla
+## Soporte técnico
 
-Las capturas se tomaron en una copia de demostración; los nombres y datos visibles son de ejemplo.
+Solo para el equipo que mantiene el sistema; el personal de la bodega no lo usa.
 
-### Operador
+La cuenta de **Soporte** no ve los datos de la bodega. Tiene:
 
-![Inicio del Operador](manual/imagenes/operador_.png)
+- el **Panel técnico**, su Inicio: el estado de la base de datos y de las migraciones, la versión, los módulos, los usuarios por rol, quién debe elegir su contraseña y los correos bloqueados por intentos fallidos;
+- **Usuarios**, para crear al primer coordinador y resetear contraseñas;
+- **Configuración** de la empresa.
 
-![Solicitud de salida y ayuda contextual](manual/imagenes/operador_movimientos_nueva_tipo-salida.png)
-
-![Lista de movimientos](manual/imagenes/operador_movimientos.png)
-
-![Préstamos](manual/imagenes/operador_prestamos.png)
-
-![Menú Más en celular](manual/imagenes/operador_mas.png)
-
-### Coordinador
-
-![Productos](manual/imagenes/coordinador_productos.png)
-
-![Lotes](manual/imagenes/coordinador_productos_627_lotes.png)
-
-![Importación de inventario](manual/imagenes/coordinador_productos_importar.png)
-
-![Solicitud pendiente](manual/imagenes/coordinador_movimientos_1062.png)
-
-![Máquinas](manual/imagenes/coordinador_maquinas.png)
-
-![Proveedores](manual/imagenes/coordinador_proveedores.png)
-
-![Usuarios](manual/imagenes/coordinador_usuarios.png)
-
-![Configuración](manual/imagenes/coordinador_configuracion.png)
-
-![Exportar](manual/imagenes/coordinador_exportar.png)
-
-### Solo lectura
-
-![Consulta de productos](manual/imagenes/lectura_productos.png)
-
-### Soporte
-
-![Panel técnico](manual/imagenes/soporte_.png)
-
-*Edición ilustrada · 6 de diciembre de 2026.*
+![El panel técnico de soporte.](manual/imagenes/30-soporte.png)
