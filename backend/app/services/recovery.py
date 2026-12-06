@@ -80,7 +80,7 @@ def emailed_password_message(full_name: str, company: str, password: str) -> tup
 
     text = (
         f"Hola, {full_name}:\n\n"
-        f"Pediste recuperar tu contraseña de la bodega de {company}. Tu contraseña nueva es:\n\n"
+        f"Pediste recuperar tu contraseña de la bodega de {company.rstrip('.')}. Tu contraseña nueva es:\n\n"
         f"    {password}\n\n"
         "La anterior ya no sirve. Entra con esta y el sistema te pedirá que elijas una propia.\n"
         + (f"\nInicia sesión aquí: {login_url}\n" if login_url else "")
@@ -96,9 +96,14 @@ def emailed_password_message(full_name: str, company: str, password: str) -> tup
     body = (
         '<div style="font-family:Arial,sans-serif;font-size:15px;color:#2b211a;max-width:520px">'
         f"<p>Hola, {name}:</p>"
-        f"<p>Pediste recuperar tu contraseña de la bodega de {place}. Tu contraseña nueva es:</p>"
+        f"<p>Pediste recuperar tu contraseña de la bodega de {place.rstrip('.')}. Tu contraseña nueva es:</p>"
+        # Los clientes de correo quitan el JavaScript, así que no puede haber un botón «Copiar».
+        # user-select:all hace que un clic o toque seleccione la contraseña entera (con el guion).
         f'<p style="font-family:monospace;font-size:22px;letter-spacing:2px;background:#f4ede6;'
-        f'padding:12px 16px;border-radius:6px;display:inline-block">{secret}</p>'
+        'padding:12px 16px;border-radius:6px;display:inline-block;'
+        f'user-select:all;-webkit-user-select:all">{secret}</p>'
+        '<p style="color:#6b5a4d;font-size:13px;margin-top:0">Para copiarla, toca o haz clic sobre '
+        "ella (queda seleccionada completa) y elige «Copiar».</p>"
         "<p>La anterior ya no sirve. Entra con esta y el sistema te pedirá que elijas una propia.</p>"
         f"{button}"
         '<p style="color:#6b5a4d;font-size:13px">Si no lo pediste tú, entra con esta contraseña y '

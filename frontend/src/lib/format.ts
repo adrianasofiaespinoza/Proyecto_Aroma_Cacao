@@ -61,8 +61,11 @@ const pad = (x: number) => String(x).padStart(2, '0')
 function toDate(value: string | Date | null | undefined): Date | null {
   if (!value) return null
   if (value instanceof Date) return value
-  // El backend guarda fechas sin zona; se interpretan como UTC.
-  const iso = /T/.test(value) && !/Z|[+-]\d\d:\d\d$/.test(value) ? value + 'Z' : value
+  // Un vencimiento sin hora es un día de calendario local. Las marcas de
+  // tiempo del backend sin zona sí representan UTC.
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? `${value}T00:00:00`
+    : /T/.test(value) && !/Z|[+-]\d\d:\d\d$/.test(value) ? value + 'Z' : value
   const d = new Date(iso)
   return Number.isNaN(d.getTime()) ? null : d
 }
