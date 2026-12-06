@@ -49,7 +49,7 @@ function ProductView({ product }: { product: Product }) {
       <PageHeader back="Productos" backTo="/productos" title={product.name} subtitle={[product.internal_code, product.brand, product.physical_location].filter(Boolean).join(' · ')} actions={<StatusBadge status={user.role === 'lectura' ? 'solo-lectura' : product.status === 'active' ? 'activo' : 'inactivo'} size="lg" />} />
       <Panel title="Stock" icon="box-seam">
         <div className="bd-stack">
-          <StockMeter current={n(product.current_stock)} min={n(product.minimum_stock)} max={n(product.maximum_stock)} unit={unit} />
+          <StockMeter current={n(product.current_stock)} min={n(product.minimum_stock)} max={product.maximum_stock == null ? undefined : n(product.maximum_stock)} unit={unit} />
           {loaned > 0 && <span className="bd-muted">Prestadas: {fmtQty(loaned, unit)} · disponible {fmtQty(inv.availableOf(product), unit)}</span>}
         </div>
       </Panel>

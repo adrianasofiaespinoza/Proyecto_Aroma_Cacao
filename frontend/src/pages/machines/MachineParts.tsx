@@ -40,7 +40,7 @@ export function MachineParts({ machine, inv, admin, canRequest }: { machine: Mac
 
   const cols: Column<Product>[] = [
     { key: 'name', header: 'Repuesto', mobile: 'title', render: (p) => <><div className="bd-cell-title">{p.name}</div><div className="bd-cell-sub"><span className="bd-mono">{p.internal_code}</span>{p.part_number ? ` · ${p.part_number}` : ''}</div></> },
-    { key: 'stock', header: 'Stock', width: 160, mobile: 'wide', render: (p) => <StockMeter current={n(p.current_stock)} min={n(p.minimum_stock)} max={n(p.maximum_stock)} unit={inv.unitOf(p)} /> },
+    { key: 'stock', header: 'Stock', width: 160, mobile: 'wide', render: (p) => <StockMeter current={n(p.current_stock)} min={n(p.minimum_stock)} max={p.maximum_stock == null ? undefined : n(p.maximum_stock)} unit={inv.unitOf(p)} /> },
     { key: 'st', header: '', mobile: 'badge', render: (p) => (isLowStock(p) ? <StatusBadge status="stock-bajo" /> : p.status !== 'active' ? <StatusBadge status="inactivo" /> : null) },
   ]
   return (
