@@ -26,6 +26,7 @@ def outbox(monkeypatch):
         sent.append({"to": to, "subject": subject, "text": text, "html": html})
         return True
 
+    monkeypatch.setenv("EMAIL_BACKEND", "console")
     monkeypatch.setattr(mailer, "send_email", fake_send)
     return sent
 
@@ -116,10 +117,24 @@ def test_forgot_password_unlocks_and_cancels_pending_links(auth_client, make_use
     assert login(auth_client, user.email, password_in(outbox[0])).status_code == 200
 
 
-def test_mail_failure_does_not_break_the_answer(auth_client, make_user, monkeypatch):
+def test_without_email_configured_nothing_changes(auth_client, make_user, monkeypatch):
     monkeypatch.delenv("EMAIL_BACKEND", raising=False)
-    user, _ = make_user("Operator")
+    user, password = make_user("Coordinator")
+    res = forgot(auth_client, user.email)
+    assert res.status_code == 503
+    assert res.json()["detail"] == "Password recovery by email is not available"
+    # La contraseña de siempre sigue sirviendo
+    assert login(auth_client, user.email, password).status_code == 200
+
+
+def test_if_the_email_fails_the_old_password_still_works(auth_client, make_user, monkeypatch, session):
+    monkeypatch.setenv("EMAIL_BACKEND", "console")
+    monkeypatch.setattr(mailer, "send_email", lambda *a: False)
+    user, password = make_user("Coordinator")
     assert forgot(auth_client, user.email).status_code == 202
+    assert login(auth_client, user.email, password).status_code == 200
+    session.refresh(user)
+    assert user.must_change_password is False and user.password_emailed_at is None
 
 
 def test_old_recovery_routes_are_gone(auth_client, make_user):

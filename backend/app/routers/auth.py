@@ -2,7 +2,6 @@ from datetime import datetime, timezone
 
 from fastapi import (
     APIRouter,
-    BackgroundTasks,
     Depends,
     HTTPException,
     status,
@@ -400,6 +399,7 @@ def complete_password_reset(
 # ============================================================
 
 FORGOT_MESSAGE = "If the email is registered, a new password is on its way"
+EMAIL_NOT_CONFIGURED = "Password recovery by email is not available"
 
 
 @router.post(
@@ -409,12 +409,20 @@ FORGOT_MESSAGE = "If the email is registered, a new password is on its way"
 )
 def forgot_password(
     data: ForgotPassword,
-    background: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
-    # Pedido del profesor (2026-12-01): la contraseña se reemplaza en ese momento por una
-    # nueva que llega al correo, y al entrar el sistema obliga a elegir una propia
-    # (must_change_password). Responde lo mismo exista o no el correo.
+    # Pedido del profesor (2026-12-01): la contraseña se reemplaza por una nueva que llega
+    # al correo, y al entrar el sistema obliga a elegir una propia (must_change_password).
+    # Responde lo mismo exista o no el correo.
+
+    # Sin correo configurado no se toca nada: si no, la persona perdería la contraseña
+    # anterior sin recibir la nueva (pasó en Render, 2026-12-02). No revela ningún correo.
+    if not mailer.is_configured():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=EMAIL_NOT_CONFIGURED
+        )
+
     user = db.scalar(
         select(User).where(User.email == data.email).with_for_update()
     )
@@ -423,9 +431,12 @@ def forgot_password(
     if user and user.is_active and can_email_password(user, now):
         password = replace_with_emailed_password(db, user, now)
         subject, text, html = emailed_password_message(user.full_name, get_settings(db).name, password)
-        db.commit()
-        # Después de responder: la demora del envío no revela si el correo existe
-        background.add_task(mailer.send_email, user.email, user.full_name, subject, text, html)
+        # Primero el correo: la contraseña nueva se guarda solo si salió. Si falla, la
+        # anterior sigue sirviendo (queda en el registro y la persona puede reintentar).
+        if mailer.send_email(user.email, user.full_name, subject, text, html):
+            db.commit()
+        else:
+            db.rollback()
     else:
         db.commit()
 

@@ -6,6 +6,7 @@
 
 export type ErrorCode =
   | 'STOCK_INSUFICIENTE'
+  | 'CORREO_NO_CONFIGURADO'
   | 'LOTE_INSUFICIENTE'
   | 'LOTE_VENCIDO'
   | 'PRODUCTO_INACTIVO'
@@ -66,6 +67,9 @@ function translate(status: number, detail: string): { code: ErrorCode; title: st
   }
   if (/Cannot reset the password of an inactive user/.test(detail)) {
     return { code: 'DATOS_INVALIDOS', title: 'El usuario está inactivo', message: 'Reactívalo antes de resetear su contraseña.' }
+  }
+  if (/Password recovery by email is not available/.test(detail)) {
+    return { code: 'CORREO_NO_CONFIGURADO', title: 'La recuperación por correo no está disponible', message: 'Tu contraseña no cambió: sigue sirviendo la de siempre. Si no la recuerdas, pídele al coordinador o a soporte que la resetee.' }
   }
   if (/Support accounts cannot access warehouse data/.test(detail)) {
     return { code: 'SIN_PERMISO', title: 'Soporte no ve los datos de la bodega', message: 'La cuenta de soporte solo usa el panel técnico, Usuarios y Configuración.' }
