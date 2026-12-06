@@ -75,7 +75,7 @@ export function ProductsPage() {
       ),
     },
     { key: 'loc', header: 'Ubicación', width: 160, mobileLabel: 'Ubicación', render: (p) => <span className="bd-mono">{p.physical_location ?? '—'}</span> },
-    { key: 'stock', header: 'Stock', width: 190, mobile: 'wide', mobileLabel: 'Stock', render: (p) => <StockMeter current={n(p.current_stock)} min={n(p.minimum_stock)} max={n(p.maximum_stock)} unit={inv.unitOf(p)} /> },
+    { key: 'stock', header: 'Stock', width: 190, mobile: 'wide', mobileLabel: 'Stock', render: (p) => <StockMeter current={n(p.current_stock)} min={n(p.minimum_stock)} max={p.maximum_stock == null ? undefined : n(p.maximum_stock)} unit={inv.unitOf(p)} /> },
     { key: 'state', header: 'Estado', width: 130, mobile: 'badge', render: stateBadge },
   ]
 
